@@ -1,0 +1,330 @@
+AlgorithmLearning/04AdvancedDS/btree/btree.c
+  h_51b670f7246921 1-433
+AlgorithmLearning/04AdvancedDS/btree/btree.h
+  h_51b670f7246921 1-37
+CCppLearning/03NetProg/01UnixNetProg/.gitignore
+  h_51b670f7246921 1-7
+CCppLearning/03NetProg/01UnixNetProg/01intro/daytimetcpcli.c
+  h_51b670f7246921 1-38
+CCppLearning/03NetProg/01UnixNetProg/Make.defines.in
+  h_51b670f7246921 1-41
+CCppLearning/03NetProg/01UnixNetProg/Makefile.in
+  h_51b670f7246921 1-11
+CCppLearning/03NetProg/01UnixNetProg/README.md
+  h_51b670f7246921 1-122
+CCppLearning/03NetProg/01UnixNetProg/aclocal.m4
+  h_51b670f7246921 1-213
+CCppLearning/03NetProg/01UnixNetProg/config.guess
+  h_51b670f7246921 1-1754
+CCppLearning/03NetProg/01UnixNetProg/config.h.in
+  h_51b670f7246921 1-325
+CCppLearning/03NetProg/01UnixNetProg/config.sub
+  h_51b670f7246921 1-1446
+CCppLearning/03NetProg/01UnixNetProg/configure
+  h_51b670f7246921 1-9025
+CCppLearning/03NetProg/01UnixNetProg/configure.in
+  h_51b670f7246921 1-716
+CCppLearning/03NetProg/01UnixNetProg/install-sh
+  h_51b670f7246921 1-250
+CCppLearning/03NetProg/01UnixNetProg/lib/addrinfo.h
+  h_51b670f7246921 1-48
+CCppLearning/03NetProg/01UnixNetProg/lib/connect_nonb.c
+  h_51b670f7246921 1-53
+CCppLearning/03NetProg/01UnixNetProg/lib/connect_nonb.lc
+  h_51b670f7246921 1-53
+CCppLearning/03NetProg/01UnixNetProg/lib/connect_timeo.c
+  h_51b670f7246921 1-39
+CCppLearning/03NetProg/01UnixNetProg/lib/connect_timeo.lc
+  h_51b670f7246921 1-39
+CCppLearning/03NetProg/01UnixNetProg/lib/daemon_inetd.c
+  h_51b670f7246921 1-11
+CCppLearning/03NetProg/01UnixNetProg/lib/daemon_inetd.lc
+  h_51b670f7246921 1-11
+CCppLearning/03NetProg/01UnixNetProg/lib/daemon_init.c
+  h_51b670f7246921 1-48
+CCppLearning/03NetProg/01UnixNetProg/lib/dg_cli.c
+  h_51b670f7246921 1-18
+CCppLearning/03NetProg/01UnixNetProg/lib/dg_echo.c
+  h_51b670f7246921 1-16
+CCppLearning/03NetProg/01UnixNetProg/lib/error.c
+  h_51b670f7246921 1-109
+CCppLearning/03NetProg/01UnixNetProg/lib/family_to_level.c
+  h_51b670f7246921 1-27
+CCppLearning/03NetProg/01UnixNetProg/lib/get_ifi_info.c
+  h_51b670f7246921 1-194
+CCppLearning/03NetProg/01UnixNetProg/lib/get_ifi_info.lc
+  h_51b670f7246921 1-189
+CCppLearning/03NetProg/01UnixNetProg/lib/gf_time.c
+  h_51b670f7246921 1-23
+CCppLearning/03NetProg/01UnixNetProg/lib/host_serv.c
+  h_51b670f7246921 1-47
+CCppLearning/03NetProg/01UnixNetProg/lib/host_serv.lc
+  h_51b670f7246921 1-47
+CCppLearning/03NetProg/01UnixNetProg/lib/hstrerror.c
+  h_51b670f7246921 1-30
+CCppLearning/03NetProg/01UnixNetProg/lib/if_indextoname.c
+  h_51b670f7246921 1-23
+CCppLearning/03NetProg/01UnixNetProg/lib/if_nameindex.c
+  h_51b670f7246921 1-28
+CCppLearning/03NetProg/01UnixNetProg/lib/if_nametoindex.c
+  h_51b670f7246921 1-23
+CCppLearning/03NetProg/01UnixNetProg/lib/in6addr_any.c
+  h_51b670f7246921 1-5
+CCppLearning/03NetProg/01UnixNetProg/lib/mcast_get_if.c
+  h_51b670f7246921 1-39
+CCppLearning/03NetProg/01UnixNetProg/lib/mcast_get_loop.c
+  h_51b670f7246921 1-45
+CCppLearning/03NetProg/01UnixNetProg/lib/mcast_get_ttl.c
+  h_51b670f7246921 1-45
+CCppLearning/03NetProg/01UnixNetProg/lib/mcast_join.c
+  h_51b670f7246921 1-287
+CCppLearning/03NetProg/01UnixNetProg/lib/mcast_join.lc
+  h_51b670f7246921 1-271
+CCppLearning/03NetProg/01UnixNetProg/lib/mcast_leave.c
+  h_51b670f7246921 1-109
+CCppLearning/03NetProg/01UnixNetProg/lib/mcast_set_if.c
+  h_51b670f7246921 1-63
+CCppLearning/03NetProg/01UnixNetProg/lib/mcast_set_loop.c
+  h_51b670f7246921 1-38
+CCppLearning/03NetProg/01UnixNetProg/lib/mcast_set_loop.lc
+  h_51b670f7246921 1-38
+CCppLearning/03NetProg/01UnixNetProg/lib/mcast_set_ttl.c
+  h_51b670f7246921 1-36
+CCppLearning/03NetProg/01UnixNetProg/lib/my_addrs.c
+  h_51b670f7246921 1-30
+CCppLearning/03NetProg/01UnixNetProg/lib/my_addrs.lc
+  h_51b670f7246921 1-30
+CCppLearning/03NetProg/01UnixNetProg/lib/pselect.c
+  h_51b670f7246921 1-31
+CCppLearning/03NetProg/01UnixNetProg/lib/pselect.lc
+  h_51b670f7246921 1-31
+CCppLearning/03NetProg/01UnixNetProg/lib/read_fd.c
+  h_51b670f7246921 1-70
+CCppLearning/03NetProg/01UnixNetProg/lib/read_fd.lc
+  h_51b670f7246921 1-68
+CCppLearning/03NetProg/01UnixNetProg/lib/readable_timeo.c
+  h_51b670f7246921 1-29
+CCppLearning/03NetProg/01UnixNetProg/lib/readable_timeo.lc
+  h_51b670f7246921 1-29
+CCppLearning/03NetProg/01UnixNetProg/lib/readline.c
+  h_51b670f7246921 1-68
+CCppLearning/03NetProg/01UnixNetProg/lib/readline.lc
+  h_51b670f7246921 1-68
+CCppLearning/03NetProg/01UnixNetProg/lib/readn.c
+  h_51b670f7246921 1-37
+CCppLearning/03NetProg/01UnixNetProg/lib/readn.lc
+  h_51b670f7246921 1-37
+CCppLearning/03NetProg/01UnixNetProg/lib/rtt.c
+  h_51b670f7246921 1-135
+CCppLearning/03NetProg/01UnixNetProg/lib/rtt.lc
+  h_51b670f7246921 1-135
+CCppLearning/03NetProg/01UnixNetProg/lib/signal.c
+  h_51b670f7246921 1-35
+CCppLearning/03NetProg/01UnixNetProg/lib/signal.lc
+  h_51b670f7246921 1-35
+CCppLearning/03NetProg/01UnixNetProg/lib/signal_intr.c
+  h_51b670f7246921 1-29
+CCppLearning/03NetProg/01UnixNetProg/lib/snprintf.c
+  h_51b670f7246921 1-27
+CCppLearning/03NetProg/01UnixNetProg/lib/sock_bind_wild.c
+  h_51b670f7246921 1-55
+CCppLearning/03NetProg/01UnixNetProg/lib/sock_cmp_addr.c
+  h_51b670f7246921 1-43
+CCppLearning/03NetProg/01UnixNetProg/lib/sock_cmp_port.c
+  h_51b670f7246921 1-29
+CCppLearning/03NetProg/01UnixNetProg/lib/sock_get_port.c
+  h_51b670f7246921 1-23
+CCppLearning/03NetProg/01UnixNetProg/lib/sock_ntop.c
+  h_51b670f7246921 1-86
+CCppLearning/03NetProg/01UnixNetProg/lib/sock_ntop.lc
+  h_51b670f7246921 1-90
+CCppLearning/03NetProg/01UnixNetProg/lib/sock_ntop_host.c
+  h_51b670f7246921 1-73
+CCppLearning/03NetProg/01UnixNetProg/lib/sock_set_addr.c
+  h_51b670f7246921 1-25
+CCppLearning/03NetProg/01UnixNetProg/lib/sock_set_port.c
+  h_51b670f7246921 1-25
+CCppLearning/03NetProg/01UnixNetProg/lib/sock_set_wild.c
+  h_51b670f7246921 1-29
+CCppLearning/03NetProg/01UnixNetProg/lib/sockatmark.c
+  h_51b670f7246921 1-11
+CCppLearning/03NetProg/01UnixNetProg/lib/sockfd_to_family.c
+  h_51b670f7246921 1-26
+CCppLearning/03NetProg/01UnixNetProg/lib/sockfd_to_family.lc
+  h_51b670f7246921 1-26
+CCppLearning/03NetProg/01UnixNetProg/lib/str_cli.c
+  h_51b670f7246921 1-17
+CCppLearning/03NetProg/01UnixNetProg/lib/str_cli.lc
+  h_51b670f7246921 1-17
+CCppLearning/03NetProg/01UnixNetProg/lib/str_echo.c
+  h_51b670f7246921 1-17
+CCppLearning/03NetProg/01UnixNetProg/lib/str_echo.lc
+  h_51b670f7246921 1-17
+CCppLearning/03NetProg/01UnixNetProg/lib/tcp_connect.c
+  h_51b670f7246921 1-49
+CCppLearning/03NetProg/01UnixNetProg/lib/tcp_connect.lc
+  h_51b670f7246921 1-49
+CCppLearning/03NetProg/01UnixNetProg/lib/tcp_listen.c
+  h_51b670f7246921 1-57
+CCppLearning/03NetProg/01UnixNetProg/lib/tcp_listen.lc
+  h_51b670f7246921 1-58
+CCppLearning/03NetProg/01UnixNetProg/lib/tv_sub.c
+  h_51b670f7246921 1-11
+CCppLearning/03NetProg/01UnixNetProg/lib/udp_client.c
+  h_51b670f7246921 1-42
+CCppLearning/03NetProg/01UnixNetProg/lib/udp_client.lc
+  h_51b670f7246921 1-42
+CCppLearning/03NetProg/01UnixNetProg/lib/udp_connect.c
+  h_51b670f7246921 1-49
+CCppLearning/03NetProg/01UnixNetProg/lib/udp_connect.lc
+  h_51b670f7246921 1-49
+CCppLearning/03NetProg/01UnixNetProg/lib/udp_server.c
+  h_51b670f7246921 1-47
+CCppLearning/03NetProg/01UnixNetProg/lib/udp_server.lc
+  h_51b670f7246921 1-47
+CCppLearning/03NetProg/01UnixNetProg/lib/unp.h
+  h_51b670f7246921 1-517
+CCppLearning/03NetProg/01UnixNetProg/lib/unp.lh
+  h_51b670f7246921 1-436
+CCppLearning/03NetProg/01UnixNetProg/lib/unpifi.h
+  h_51b670f7246921 1-34
+CCppLearning/03NetProg/01UnixNetProg/lib/unprtt.h
+  h_51b670f7246921 1-30
+CCppLearning/03NetProg/01UnixNetProg/lib/unprtt.lh
+  h_51b670f7246921 1-30
+CCppLearning/03NetProg/01UnixNetProg/lib/unpthread.h
+  h_51b670f7246921 1-31
+CCppLearning/03NetProg/01UnixNetProg/lib/wraplib.c
+  h_51b670f7246921 1-31
+CCppLearning/03NetProg/01UnixNetProg/lib/wrappthread.c
+  h_51b670f7246921 1-188
+CCppLearning/03NetProg/01UnixNetProg/lib/wrappthread.lc
+  h_51b670f7246921 1-188
+CCppLearning/03NetProg/01UnixNetProg/lib/wrapsock.c
+  h_51b670f7246921 1-320
+CCppLearning/03NetProg/01UnixNetProg/lib/wrapsock.lc
+  h_51b670f7246921 1-219
+CCppLearning/03NetProg/01UnixNetProg/lib/wrapstdio.c
+  h_51b670f7246921 1-52
+CCppLearning/03NetProg/01UnixNetProg/lib/wrapunix.c
+  h_51b670f7246921 1-264
+CCppLearning/03NetProg/01UnixNetProg/lib/writable_timeo.c
+  h_51b670f7246921 1-29
+CCppLearning/03NetProg/01UnixNetProg/lib/write_fd.c
+  h_51b670f7246921 1-51
+CCppLearning/03NetProg/01UnixNetProg/lib/write_fd.lc
+  h_51b670f7246921 1-51
+CCppLearning/03NetProg/01UnixNetProg/lib/writen.c
+  h_51b670f7246921 1-33
+CCppLearning/03NetProg/01UnixNetProg/lib/writen.lc
+  h_51b670f7246921 1-33
+CCppLearning/03NetProg/01UnixNetProg/libfree/Make.tar
+  h_51b670f7246921 1-6
+CCppLearning/03NetProg/01UnixNetProg/libfree/README
+  h_51b670f7246921 1-3
+CCppLearning/03NetProg/01UnixNetProg/libfree/README.getaddrinfo
+  h_51b670f7246921 1-19
+CCppLearning/03NetProg/01UnixNetProg/libfree/addrinfo.h
+  h_51b670f7246921 1-48
+CCppLearning/03NetProg/01UnixNetProg/libfree/getaddrinfo.c
+  h_51b670f7246921 1-769
+CCppLearning/03NetProg/01UnixNetProg/libfree/getnameinfo.c
+  h_51b670f7246921 1-122
+CCppLearning/03NetProg/01UnixNetProg/libfree/in_cksum.c
+  h_51b670f7246921 1-32
+CCppLearning/03NetProg/01UnixNetProg/libfree/inet_aton.c
+  h_51b670f7246921 1-128
+CCppLearning/03NetProg/01UnixNetProg/libfree/inet_ntop.c
+  h_51b670f7246921 1-206
+CCppLearning/03NetProg/01UnixNetProg/libfree/inet_ntop_ipv4.c
+  h_51b670f7246921 1-31
+CCppLearning/03NetProg/01UnixNetProg/libfree/inet_ntop_ipv4.lc
+  h_51b670f7246921 1-30
+CCppLearning/03NetProg/01UnixNetProg/libfree/inet_pton.c
+  h_51b670f7246921 1-224
+CCppLearning/03NetProg/01UnixNetProg/libfree/inet_pton_ipv4.c
+  h_51b670f7246921 1-28
+CCppLearning/03NetProg/01UnixNetProg/libfree/inet_pton_ipv4.lc
+  h_51b670f7246921 1-28
+CCppLearning/03NetProg/01UnixNetProg/libfree/test_ascii2addr.c
+  h_51b670f7246921 1-15
+CCppLearning/03NetProg/01UnixNetProg/libfree/test_getservbyname_r.c
+  h_51b670f7246921 1-21
+CCppLearning/03NetProg/01UnixNetProg/libfree/test_inet_pton.c
+  h_51b670f7246921 1-42
+CCppLearning/04ConcurProg/01CppConcurInAction/README.md
+  h_51b670f7246921 1-3
+CCppLearning/04ConcurProg/01CppConcurInAction/code/3.1.cpp
+  h_51b670f7246921 1-3,6-7,9-11,14-16,19-24
+CCppLearning/04ConcurProg/01CppConcurInAction/code/3.13.cpp
+  h_51b670f7246921 1-87
+CCppLearning/04ConcurProg/01CppConcurInAction/code/3.5.cpp
+  h_51b670f7246921 1-82
+CCppLearning/04ConcurProg/01CppConcurInAction/code/4.5.cpp
+  h_51b670f7246921 1-89
+CCppLearning/04ConcurProg/01CppConcurInAction/code/4.8.cpp
+  h_51b670f7246921 1-58
+CCppLearning/04ConcurProg/01CppConcurInAction/code/hello.cpp
+  h_51b670f7246921 1-11
+DistributedArchitect/Arrow/.gitignore
+  h_51b670f7246921 1-170
+DistributedArchitect/Arrow/01_basic_concepts/README.md
+  h_51b670f7246921 1-90
+DistributedArchitect/Arrow/01_basic_concepts/arrow_core_concepts.py
+  h_51b670f7246921 1-62
+DistributedArchitect/Arrow/02_quick_start/README.md
+  h_51b670f7246921 1-82
+DistributedArchitect/Arrow/02_quick_start/csv_to_parquet.py
+  h_51b670f7246921 1-64
+DistributedArchitect/Arrow/03_arrow_memory/README.md
+  h_51b670f7246921 1-102
+DistributedArchitect/Arrow/03_arrow_memory/arrow_compute.py
+  h_51b670f7246921 1-108
+DistributedArchitect/Arrow/04_parquet_engineering/README.md
+  h_51b670f7246921 1-120
+DistributedArchitect/Arrow/04_parquet_engineering/parquet_optimization.py
+  h_51b670f7246921 1-133
+DistributedArchitect/Arrow/05_integration/README.md
+  h_51b670f7246921 1-107
+DistributedArchitect/Arrow/05_integration/framework_integration.py
+  h_51b670f7246921 1-145
+DistributedArchitect/Arrow/06_advanced_topics/README.md
+  h_51b670f7246921 1-117
+DistributedArchitect/Arrow/06_advanced_topics/advanced_features.py
+  h_51b670f7246921 1-148
+DistributedArchitect/Arrow/07_case_studies/README.md
+  h_51b670f7246921 1-135
+DistributedArchitect/Arrow/07_case_studies/practical_applications.py
+  h_51b670f7246921 1-181
+DistributedArchitect/Arrow/README.md
+  h_51b670f7246921 1-130
+DistributedArchitect/Arrow/requirements.txt
+  h_51b670f7246921 1-7
+DistributedArchitect/Redis/IMPLEMENTATION_LEARNING.md
+  h_51b670f7246921 1-338
+DistributedArchitect/Redis/README.md
+  h_51b670f7246921 1-2,4,6-12,14-234
+DistributedArchitect/Redis/experiments/phase1/README.md
+  h_51b670f7246921 1-178
+DistributedArchitect/Redis/experiments/phase2/README.md
+  h_51b670f7246921 1-312
+DistributedArchitect/Redis/experiments/phase3/README.md
+  h_51b670f7246921 1-412
+DistributedArchitect/Redis/experiments/phase4/README.md
+  h_51b670f7246921 1-338
+DistributedArchitect/Redis/experiments/phase5/README.md
+  h_51b670f7246921 1-531
+DistributedArchitect/Redis/experiments/phase6/README.md
+  h_51b670f7246921 1-563
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "c4c49afbf991d4b2af349d71442e8d88c0f30d23",
+  "prompts": {},
+  "humans": {
+    "h_51b670f7246921": {
+      "author": "wang-haihua <wang-haihua@foxmail.com>"
+    }
+  }
+}
