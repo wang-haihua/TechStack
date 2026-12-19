@@ -1,0 +1,302 @@
+DistributedArchitect/6.824/.gitignore
+  h_51b670f7246921 1-17
+DistributedArchitect/6.824/6.824.cpp/Global.mk
+  s_b3006abe93886a::t_47330ac1fb377b 1-14
+DistributedArchitect/6.824/6.824.cpp/Makefile
+  s_b3006abe93886a::t_e4a76ab58df8b8 1-34
+DistributedArchitect/6.824/6.824.cpp/README.md
+  s_b3006abe93886a::t_6430ed15796387 1-117
+DistributedArchitect/6.824/6.824.cpp/data/pg-being_ernest.txt
+  s_b3006abe93886a::t_802c1889dc22f6 1-3495
+DistributedArchitect/6.824/6.824.cpp/data/pg-dorian_gray.txt
+  s_b3006abe93886a::t_8aa592b0cad455 1-8904
+DistributedArchitect/6.824/6.824.cpp/data/pg-frankenstein.txt
+  s_b3006abe93886a::t_7326deca536ce5 1-7653
+DistributedArchitect/6.824/6.824.cpp/data/pg-grimm.txt
+  s_b3006abe93886a::t_cc9d38ba71be4d 1-9569
+DistributedArchitect/6.824/6.824.cpp/data/pg-huckleberry_finn.txt
+  s_b3006abe93886a::t_f2db4449e19ffe 1-12361
+DistributedArchitect/6.824/6.824.cpp/data/pg-metamorphosis.txt
+  s_b3006abe93886a::t_182c5fea1b3528 1-2362
+DistributedArchitect/6.824/6.824.cpp/data/pg-sherlock_holmes.txt
+  s_b3006abe93886a::t_b88d441f420fab 1-13052
+DistributedArchitect/6.824/6.824.cpp/data/pg-tom_sawyer.txt
+  s_b3006abe93886a::t_302790d1a791a1 1-9206
+DistributedArchitect/6.824/6.824.cpp/doc/KVRaft.md
+  s_b3006abe93886a::t_a242b71427b89d 1-137
+DistributedArchitect/6.824/6.824.cpp/doc/MapReduce.md
+  s_b3006abe93886a::t_17c4b9fd9840c6 1-175
+DistributedArchitect/6.824/6.824.cpp/doc/Raft.md
+  s_b3006abe93886a::t_4e47f333ae3b0b 1-496
+DistributedArchitect/6.824/6.824.cpp/doc/ShardKV.md
+  s_b3006abe93886a::t_0ce2ccda848ffe 1-28
+DistributedArchitect/6.824/6.824.cpp/include/common.h
+  s_b3006abe93886a::t_5632209d13dc83 1-8
+DistributedArchitect/6.824/6.824.cpp/include/kvraft/KVClerk.h
+  s_b3006abe93886a::t_1e295d45a96c71 1-34
+DistributedArchitect/6.824/6.824.cpp/include/kvraft/KVRaft.h
+  s_b3006abe93886a::t_0e1667a40ef562 1-79
+DistributedArchitect/6.824/6.824.cpp/include/mapreduce/MapReduce.h
+  s_b3006abe93886a::t_002983ae1a7297 1-16
+DistributedArchitect/6.824/6.824.cpp/include/raft/Persister.h
+  s_b3006abe93886a::t_1177120e029d22 1-69
+DistributedArchitect/6.824/6.824.cpp/include/raft/RaftConfig.h
+  s_b3006abe93886a::t_b0865d57aa40f7 1-20
+DistributedArchitect/6.824/6.824.cpp/include/raft/StateMachine.h
+  s_b3006abe93886a::t_9ac08c9029bb3a 1-27
+DistributedArchitect/6.824/6.824.cpp/include/raft/raft.h
+  s_b3006abe93886a::t_e348f905898da3 1-123
+DistributedArchitect/6.824/6.824.cpp/include/rpc/kvraft/KVRaft.h
+  s_b3006abe93886a::t_8bbf7919ab1b75 1-391
+DistributedArchitect/6.824/6.824.cpp/include/rpc/kvraft/KVRaft_types.h
+  s_b3006abe93886a::t_43a723b6cdfc54 1-1556
+DistributedArchitect/6.824/6.824.cpp/include/rpc/kvraft/Raft.h
+  s_b3006abe93886a::t_e230eb94056c56 1-793
+DistributedArchitect/6.824/6.824.cpp/include/rpc/kvraft/ShardCtrler.h
+  s_b3006abe93886a::t_49265cbe5ee23c 1-643
+DistributedArchitect/6.824/6.824.cpp/include/rpc/kvraft/ShardKVRaft.h
+  s_b3006abe93886a::t_0d16a03441e159 1-265
+DistributedArchitect/6.824/6.824.cpp/include/rpc/mapreduce/MapReduce_types.h
+  s_b3006abe93886a::t_96e451543c69fa 1-172
+DistributedArchitect/6.824/6.824.cpp/include/rpc/mapreduce/Master.h
+  s_b3006abe93886a::t_87e2c35863c8b0 1-509
+DistributedArchitect/6.824/6.824.cpp/include/shardkv/CtrlerArgs.hpp
+  s_b3006abe93886a::t_c2ccbb91e0f8fd 1-156
+DistributedArchitect/6.824/6.824.cpp/include/shardkv/KVArgs.hpp
+  s_b3006abe93886a::t_8cf620e9721eda 1-122
+DistributedArchitect/6.824/6.824.cpp/include/shardkv/KVService.h
+  s_b3006abe93886a::t_101261696bbc6e 1-22
+DistributedArchitect/6.824/6.824.cpp/include/shardkv/ShardCtrler.h
+  s_b3006abe93886a::t_30111695c3cf67 1-134
+DistributedArchitect/6.824/6.824.cpp/include/shardkv/ShardCtrlerClerk.h
+  s_b3006abe93886a::t_2fe0561e38f4de 1-28
+DistributedArchitect/6.824/6.824.cpp/include/shardkv/ShardGroup.h
+  s_b3006abe93886a::t_affcdec2628f1d 1-120
+DistributedArchitect/6.824/6.824.cpp/include/shardkv/ShardKV.h
+  s_b3006abe93886a::t_b11e0ee798d868 1-93
+DistributedArchitect/6.824/6.824.cpp/include/shardkv/ShardKVClerk.h
+  s_b3006abe93886a::t_399e4282ddb0cb 1-20
+DistributedArchitect/6.824/6.824.cpp/include/shardkv/ShardReply.hpp
+  s_b3006abe93886a::t_61f571aa4fd4e0 1-52
+DistributedArchitect/6.824/6.824.cpp/include/tools/ClientManager.hpp
+  s_b3006abe93886a::t_31616ed3abb1bf 1-58
+DistributedArchitect/6.824/6.824.cpp/include/tools/ProcessManager.hpp
+  s_b3006abe93886a::t_a1b25f64569687 1-81
+DistributedArchitect/6.824/6.824.cpp/include/tools/RaftFlags.hpp
+  s_b3006abe93886a::t_f860779abfdfa2 1-46
+DistributedArchitect/6.824/6.824.cpp/include/tools/Timer.hpp
+  s_b3006abe93886a::t_3eb803773866be 1-64
+DistributedArchitect/6.824/6.824.cpp/include/tools/ToString.hpp
+  s_b3006abe93886a::t_2881111241df9f 1-46
+DistributedArchitect/6.824/6.824.cpp/src/MapReduce/Makefile
+  s_b3006abe93886a::t_9d1558bb6d0579 1-17
+DistributedArchitect/6.824/6.824.cpp/src/MapReduce/master.cpp
+  s_b3006abe93886a::t_ebcd5fd9befb22 1-390
+DistributedArchitect/6.824/6.824.cpp/src/MapReduce/user-program/WordCount.cpp
+  s_b3006abe93886a::t_afbd3d33053637 1-41
+DistributedArchitect/6.824/6.824.cpp/src/MapReduce/worker.cpp
+  s_b3006abe93886a::t_3ef7eacd4f120a 1-263
+DistributedArchitect/6.824/6.824.cpp/src/kvraft/KVClerk.cpp
+  s_b3006abe93886a::t_18ea78e89210f7 1-82
+DistributedArchitect/6.824/6.824.cpp/src/kvraft/KVMain.cpp
+  s_b3006abe93886a::t_5ea3f386a2d6dc 1-50
+DistributedArchitect/6.824/6.824.cpp/src/kvraft/KVRaft.cpp
+  s_b3006abe93886a::t_73f18a3ca49eb1 1-186
+DistributedArchitect/6.824/6.824.cpp/src/kvraft/Makefile
+  s_b3006abe93886a::t_19a495cf52960c 1-38
+DistributedArchitect/6.824/6.824.cpp/src/raft/Makefile
+  s_b3006abe93886a::t_6a97347a9584b2 1-34
+DistributedArchitect/6.824/6.824.cpp/src/raft/Persister.cpp
+  s_b3006abe93886a::t_09912c65f5e0d6 1-310
+DistributedArchitect/6.824/6.824.cpp/src/raft/raft.cpp
+  s_b3006abe93886a::t_05b7766b1bb964 1-812
+DistributedArchitect/6.824/6.824.cpp/src/rpc/KVRaft.thrift
+  s_b3006abe93886a::t_d92426aff28e61 1-220
+DistributedArchitect/6.824/6.824.cpp/src/rpc/Makefile
+  s_b3006abe93886a::t_b3c53cf26e9408 1-39
+DistributedArchitect/6.824/6.824.cpp/src/rpc/MapReduce.thrift
+  s_b3006abe93886a::t_2141d2e7afd183 1-32
+DistributedArchitect/6.824/6.824.cpp/src/shardkv/KVService.cpp
+  s_b3006abe93886a::t_1ebbd05f5bd61f 1-44
+DistributedArchitect/6.824/6.824.cpp/src/shardkv/Makefile
+  s_b3006abe93886a::t_66dae9353c83ce 1-34
+DistributedArchitect/6.824/6.824.cpp/src/shardkv/ShardCtrler.cpp
+  s_b3006abe93886a::t_42fb304e879841 1-330
+DistributedArchitect/6.824/6.824.cpp/src/shardkv/ShardCtrlerClerk.cpp
+  s_b3006abe93886a::t_d41a393ef3e5d8 1-91
+DistributedArchitect/6.824/6.824.cpp/src/shardkv/ShardGroup.cpp
+  s_b3006abe93886a::t_f52c5f60a8143e 1-148
+DistributedArchitect/6.824/6.824.cpp/src/shardkv/ShardKV.cpp
+  s_b3006abe93886a::t_a8ac58c57a505e 1-10
+DistributedArchitect/6.824/6.824.cpp/src/shardkv/ShardKVClerk.cpp
+  s_b3006abe93886a::t_eb8a3c8ccbcc30 1-14
+DistributedArchitect/6.824/6.824.cpp/test/kvraft/KVRaftProcess.hpp
+  s_b3006abe93886a::t_0bdfaba8ee768e 1-86
+DistributedArchitect/6.824/6.824.cpp/test/kvraft/Makefile
+  s_b3006abe93886a::t_e77bbb43f31670 1-34
+DistributedArchitect/6.824/6.824.cpp/test/kvraft/test_kvraft.cpp
+  s_b3006abe93886a::t_9dc6e92bb35244 1-300
+DistributedArchitect/6.824/6.824.cpp/test/mapreduce/test.sh
+  s_b3006abe93886a::t_f93a3ee9edf67f 1-29
+DistributedArchitect/6.824/6.824.cpp/test/raft/Makefile
+  s_b3006abe93886a::t_b4193c7e9c9d11 1-36
+DistributedArchitect/6.824/6.824.cpp/test/raft/RaftProcess.hpp
+  s_b3006abe93886a::t_690acb45eef6f7 1-104
+DistributedArchitect/6.824/6.824.cpp/test/raft/test.cpp
+  s_b3006abe93886a::t_f2f020c3223ce6 1-39
+DistributedArchitect/6.824/6.824.cpp/test/raft/test_raft.cpp
+  s_b3006abe93886a::t_fadd63fd3e0824 1-591
+DistributedArchitect/6.824/6.824.cpp/test/raft/unit_test.cpp
+  s_b3006abe93886a::t_be5bdfda712b55 1-77
+DistributedArchitect/6.824/6.824.cpp/test/shardkv/Makefile
+  s_b3006abe93886a::t_c887b565be6817 1-34
+DistributedArchitect/6.824/6.824.cpp/test/shardkv/test_shardkv.cpp
+  s_b3006abe93886a::t_657cc8825d822d 1-369
+DistributedArchitect/6.824/6.824.cpp/tools/analyze_log.py
+  s_b3006abe93886a::t_a1a45cf072ba66 1-68
+DistributedArchitect/6.824/6.824.go/.check-build
+  h_51b670f7246921 1-127
+DistributedArchitect/6.824/6.824.go/.gitignore
+  h_51b670f7246921 1-3
+DistributedArchitect/6.824/6.824.go/Makefile
+  h_51b670f7246921 1-47
+DistributedArchitect/6.824/6.824.go/src/.gitignore
+  h_51b670f7246921 1-8
+DistributedArchitect/6.824/6.824.go/src/kvraft/client.go
+  h_51b670f7246921 1-64
+DistributedArchitect/6.824/6.824.go/src/kvraft/common.go
+  h_51b670f7246921 1-33
+DistributedArchitect/6.824/6.824.go/src/kvraft/config.go
+  h_51b670f7246921 1-425
+DistributedArchitect/6.824/6.824.go/src/kvraft/server.go
+  h_51b670f7246921 1-101
+DistributedArchitect/6.824/6.824.go/src/kvraft/test_test.go
+  h_51b670f7246921 1-737
+DistributedArchitect/6.824/6.824.go/src/labgob/labgob.go
+  h_51b670f7246921 1-177
+DistributedArchitect/6.824/6.824.go/src/labgob/test_test.go
+  h_51b670f7246921 1-172
+DistributedArchitect/6.824/6.824.go/src/labrpc/labrpc.go
+  h_51b670f7246921 1-511
+DistributedArchitect/6.824/6.824.go/src/labrpc/test_test.go
+  h_51b670f7246921 1-597
+DistributedArchitect/6.824/6.824.go/src/main/diskvd.go
+  h_51b670f7246921 1-74
+DistributedArchitect/6.824/6.824.go/src/main/lockc.go
+  h_51b670f7246921 1-31
+DistributedArchitect/6.824/6.824.go/src/main/lockd.go
+  h_51b670f7246921 1-31
+DistributedArchitect/6.824/6.824.go/src/main/mr-out-0
+  h_51b670f7246921 1-22107
+DistributedArchitect/6.824/6.824.go/src/main/mrmaster.go
+  h_51b670f7246921 1-29
+DistributedArchitect/6.824/6.824.go/src/main/mrsequential.go
+  h_51b670f7246921 1-110
+DistributedArchitect/6.824/6.824.go/src/main/mrworker.go
+  h_51b670f7246921 1-51
+DistributedArchitect/6.824/6.824.go/src/main/pbc.go
+  h_51b670f7246921 1-44
+DistributedArchitect/6.824/6.824.go/src/main/pbd.go
+  h_51b670f7246921 1-23
+DistributedArchitect/6.824/6.824.go/src/main/pg-being_ernest.txt
+  h_51b670f7246921 1-3495
+DistributedArchitect/6.824/6.824.go/src/main/pg-dorian_gray.txt
+  h_51b670f7246921 1-8904
+DistributedArchitect/6.824/6.824.go/src/main/pg-frankenstein.txt
+  h_51b670f7246921 1-7653
+DistributedArchitect/6.824/6.824.go/src/main/pg-grimm.txt
+  h_51b670f7246921 1-9569
+DistributedArchitect/6.824/6.824.go/src/main/pg-huckleberry_finn.txt
+  h_51b670f7246921 1-12361
+DistributedArchitect/6.824/6.824.go/src/main/pg-metamorphosis.txt
+  h_51b670f7246921 1-2362
+DistributedArchitect/6.824/6.824.go/src/main/pg-sherlock_holmes.txt
+  h_51b670f7246921 1-13052
+DistributedArchitect/6.824/6.824.go/src/main/pg-tom_sawyer.txt
+  h_51b670f7246921 1-9206
+DistributedArchitect/6.824/6.824.go/src/main/test-mr.sh
+  h_51b670f7246921 1-210
+DistributedArchitect/6.824/6.824.go/src/main/viewd.go
+  h_51b670f7246921 1-23
+DistributedArchitect/6.824/6.824.go/src/models/kv.go
+  h_51b670f7246921 1-69
+DistributedArchitect/6.824/6.824.go/src/mr/master.go
+  h_51b670f7246921 1-70
+DistributedArchitect/6.824/6.824.go/src/mr/rpc.go
+  h_51b670f7246921 1-36
+DistributedArchitect/6.824/6.824.go/src/mr/worker.go
+  h_51b670f7246921 1-85
+DistributedArchitect/6.824/6.824.go/src/mrapps/crash.go
+  h_51b670f7246921 1-55
+DistributedArchitect/6.824/6.824.go/src/mrapps/indexer.go
+  h_51b670f7246921 1-39
+DistributedArchitect/6.824/6.824.go/src/mrapps/mtiming.go
+  h_51b670f7246921 1-91
+DistributedArchitect/6.824/6.824.go/src/mrapps/nocrash.go
+  h_51b670f7246921 1-47
+DistributedArchitect/6.824/6.824.go/src/mrapps/rtiming.go
+  h_51b670f7246921 1-84
+DistributedArchitect/6.824/6.824.go/src/mrapps/wc.go
+  h_51b670f7246921 1-44
+DistributedArchitect/6.824/6.824.go/src/porcupine/bitset.go
+  h_51b670f7246921 1-72
+DistributedArchitect/6.824/6.824.go/src/porcupine/checker.go
+  h_51b670f7246921 1-368
+DistributedArchitect/6.824/6.824.go/src/porcupine/model.go
+  h_51b670f7246921 1-77
+DistributedArchitect/6.824/6.824.go/src/porcupine/porcupine.go
+  h_51b670f7246921 1-39
+DistributedArchitect/6.824/6.824.go/src/porcupine/visualization.go
+  h_51b670f7246921 1-889
+DistributedArchitect/6.824/6.824.go/src/raft/config.go
+  h_51b670f7246921 1-509
+DistributedArchitect/6.824/6.824.go/src/raft/persister.go
+  h_51b670f7246921 1-70
+DistributedArchitect/6.824/6.824.go/src/raft/raft.go
+  h_51b670f7246921 1-243
+DistributedArchitect/6.824/6.824.go/src/raft/test_test.go
+  h_51b670f7246921 1-976
+DistributedArchitect/6.824/6.824.go/src/raft/util.go
+  h_51b670f7246921 1-13
+DistributedArchitect/6.824/6.824.go/src/shardkv/client.go
+  h_51b670f7246921 1-137
+DistributedArchitect/6.824/6.824.go/src/shardkv/common.go
+  h_51b670f7246921 1-44
+DistributedArchitect/6.824/6.824.go/src/shardkv/config.go
+  h_51b670f7246921 1-379
+DistributedArchitect/6.824/6.824.go/src/shardkv/server.go
+  h_51b670f7246921 1-102
+DistributedArchitect/6.824/6.824.go/src/shardkv/test_test.go
+  h_51b670f7246921 1-941
+DistributedArchitect/6.824/6.824.go/src/shardmaster/client.go
+  h_51b670f7246921 1-101
+DistributedArchitect/6.824/6.824.go/src/shardmaster/common.go
+  h_51b670f7246921 1-73
+DistributedArchitect/6.824/6.824.go/src/shardmaster/config.go
+  h_51b670f7246921 1-355
+DistributedArchitect/6.824/6.824.go/src/shardmaster/server.go
+  h_51b670f7246921 1-80
+DistributedArchitect/6.824/6.824.go/src/shardmaster/test_test.go
+  h_51b670f7246921 1-380
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "6449f7466ee014dc01c3141fee0b4a2862ba6235",
+  "prompts": {},
+  "humans": {
+    "h_51b670f7246921": {
+      "author": "wang-haihua <wang-haihua@foxmail.com>"
+    }
+  },
+  "sessions": {
+    "s_b3006abe93886a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25a93-af68-7393-8ab0-adf4178a3bb2",
+        "model": "GPT-6-Astra-joybuilder"
+      },
+      "human_author": "wang-haihua <wang-haihua@foxmail.com>"
+    }
+  }
+}
