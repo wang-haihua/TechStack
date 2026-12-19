@@ -1,0 +1,34 @@
+DistributedArchitect/6.824/my6.824/src/mr/worker.cpp
+  h_51b670f7246921 1-185
+DistributedArchitect/6.824/my6.824/src/mr/master.cpp
+  h_51b670f7246921 1-103
+DistributedArchitect/6.824/.gitignore
+  h_51b670f7246921 18
+  h_51b670f7246921 17
+DistributedArchitect/6.824/my6.824/.clangd
+  s_8fc1858fc0560c::t_6350c52670ae5b 2,5-7
+DistributedArchitect/6.824/my6.824/src/mr/CMakeLists.txt
+  h_51b670f7246921 5-8,12-13,17-18,20-21,27,40-41
+  h_51b670f7246921 19,42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "e0a3f2cfee06b2ab7e8cd6669922bcf98e9082c1",
+  "prompts": {},
+  "humans": {
+    "h_51b670f7246921": {
+      "author": "wang-haihua <wang-haihua@foxmail.com>"
+    }
+  },
+  "sessions": {
+    "s_8fc1858fc0560c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a083f6c4-816e-49fe-b548-a987ba882e4f",
+        "model": "JD-Kimi-K3.1"
+      },
+      "human_author": "wang-haihua <wang-haihua@foxmail.com>"
+    }
+  }
+}
