@@ -1,4 +1,7 @@
 If:
-  PathMatch: .*\.(h|hh|hpp|hxx)$
+  PathMatch: .*\.(h|hh|hpp|hpp|hxx)$
 CompileFlags:
   Add: [-xc++-header]
+---
+CompileFlags:
+  CompilationDatabase: build/mr

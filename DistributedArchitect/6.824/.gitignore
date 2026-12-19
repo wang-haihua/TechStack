@@ -15,3 +15,4 @@ bin
 logs
 tools/logs.tsv
 CLAUDE.md
+third_party/
