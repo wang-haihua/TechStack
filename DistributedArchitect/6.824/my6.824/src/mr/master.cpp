@@ -1,3 +1,4 @@
+#include "mr/mr.h"
 #include <chrono>
 #include <iostream>
 #include <mutex>
@@ -15,43 +16,48 @@ public:
   Master(vector<string> files, int nReduce)
       : files_(files), nReduce_(nReduce) {}
 
-  bool Done() { return map_finished_ && reduce_finished_; }
+  bool Done() {
+    const std::lock_guard<std::mutex> lock(mutex_); // 共享状态读写要加锁
+    return map_finished_ && reduce_finished_;
+  }
 
-  vector<string> AssignMapTask() {
+  Task AssignTask() {
+    const std::lock_guard<std::mutex> lock(mutex_); // 共享状态读写要加锁
+
     if (map_assigned_ == false) {
       map_assigned_ = true;
-      return files_;
+      clog << "[master] assign map task as 0\n";
+      return Task{.task_id = 0, .type = TaskType::kMap, .input_paths = files_};
     }
 
-    return {};
-  }
-
-  vector<string> AssignReduceTask() {
-    if (map_finished_ && !reduce_assigned_ && !reduce_finished_) {
+    if (map_finished_ == true && reduce_assigned_ == false) {
       reduce_assigned_ = true;
-      return {"partition-0"};
+      clog << "[master] assign reduce task as 1\n";
+      return Task{.task_id = 1,
+                  .type = TaskType::kReduce,
+                  .input_paths = {"partition-0"}};
     }
 
-    return {};
+    return Task{};
   }
 
-  void ReportMapTask(bool success) {
-    if (success) {
-      map_finished_ = true;
-    } else {
-      map_assigned_ = false;
+  void ReportTask(bool success, Task task) {
+    const std::lock_guard<std::mutex> lock(mutex_); // 共享状态读写要加锁
+
+    if (task.type == TaskType::kMap) {
+      if (success) {
+        map_finished_ = true;
+      } else {
+        map_assigned_ = false;
+      }
+    } else if (task.type == TaskType::kReduce) {
+      if (success) {
+        reduce_finished_ = true;
+      } else {
+        reduce_assigned_ = false;
+      }
     }
   }
-
-  void ReportReduceTask(bool success) {
-    if (success) {
-      reduce_finished_ = true;
-    } else {
-      reduce_assigned_ = false;
-    }
-  }
-
-  void receiveAndReply();
 
 private:
   vector<string> files_;
@@ -79,14 +85,9 @@ int main(int argc, char *argv[]) {
   rpc::server server(8888);
   Master master = Master(input_paths, 10);
 
-  server.bind("AssignMapTask", [&master]() { return master.AssignMapTask(); });
-  server.bind("AssignReduceTask",
-              [&master]() { return master.AssignReduceTask(); });
-  server.bind("ReportMapTask", [&master](bool success) {
-    return master.ReportMapTask(success);
-  });
-  server.bind("ReportReduceTask", [&master](bool success) {
-    return master.ReportReduceTask(success);
+  server.bind("AssignTask", [&master]() { return master.AssignTask(); });
+  server.bind("ReportTask", [&master](bool success, Task task) {
+    return master.ReportTask(success, task);
   });
   server.bind("Done", [&master]() { return master.Done(); });
   server.async_run();

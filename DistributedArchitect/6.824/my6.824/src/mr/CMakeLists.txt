@@ -6,7 +6,7 @@ list(PREPEND CMAKE_PREFIX_PATH
     "${CMAKE_CURRENT_SOURCE_DIR}/../../third_party/rpclib"
 )
 
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
@@ -37,6 +37,8 @@ foreach(target IN ITEMS mrsequential wc master worker)
     )
 endforeach()
 
+target_link_libraries(mrsequential PRIVATE rpclib::rpc)
+target_link_libraries(wc PRIVATE rpclib::rpc)
 target_link_libraries(master PRIVATE rpclib::rpc)
 target_link_libraries(worker PRIVATE rpclib::rpc)
 

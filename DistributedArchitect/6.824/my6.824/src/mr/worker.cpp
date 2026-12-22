@@ -5,52 +5,63 @@
 #include <fstream>
 #include <iostream>
 #include <rpc/client.h>
+#include <rpc/rpc_error.h>
 #include <stdexcept>
 #include <string>
 #include <thread>
 #include <vector>
 
+using std::clog;
 using std::string;
 using std::vector;
 
 class Worker {
 public:
-  Worker(MapFunction map, ReduceFunction reduce)
-      : map_(map), reduce_(reduce), rpcClient_("localhost", 8888) {}
+  Worker(MapFunction map, ReduceFunction reduce) : map_(map), reduce_(reduce) {}
 
   bool doMapTask(vector<string> input_paths);
   bool doReduceTask(vector<string> input_paths);
 
-  void receiveAndReply() {
+  void run() {
     while (true) {
-      std::vector<string> input_paths =
-          rpcClient_.call("AssignMapTask").as<vector<string>>();
-      if (!input_paths.empty()) {
-        const bool success = doMapTask(input_paths);
-        rpcClient_.call("ReportMapTask", success);
-        continue;
-      }
+      rpc::client client("localhost", 8888);
 
-      input_paths = rpcClient_.call("AssignReduceTask").as<vector<string>>();
-      if (!input_paths.empty()) {
-        const bool success = doReduceTask(input_paths);
-        rpcClient_.call("ReportReduceTask", success);
-        continue;
-      }
+      clog << "[worker] try to ask master for assinging task\n";
+      Task task = client.call("AssignTask").as<Task>();
 
-      const bool done = rpcClient_.call("Done").as<bool>();
-      if (done) {
+      bool success = false;
+      bool has_task = false;
+
+      switch (task.type) {
+      case TaskType::kMap:
+        success = doMapTask(task.input_paths);
+        has_task = true;
+        break;
+      case TaskType::kReduce:
+        success = doReduceTask(task.input_paths);
+        has_task = true;
+        break;
+      case TaskType::kNone:
+        has_task = false;
         break;
       }
 
-      std::this_thread::sleep_for(std::chrono::seconds(1));
+      if (has_task) {
+        client.call("ReportTask", success, task);
+        clog << "[worker] perform " << task.task_id << " successfully\n";
+      }
+
+      if (client.call("Done").as<bool>()) {
+        break;
+      }
+
+      std::this_thread::sleep_for(std::chrono::seconds(10));
     }
   }
 
 private:
   MapFunction map_;
   ReduceFunction reduce_;
-  rpc::client rpcClient_;
 };
 
 bool readAll(const string path, string *contents) {
@@ -179,7 +190,7 @@ int main(int argc, char *argv[]) {
   std::pair<MapFunction, ReduceFunction> funcs = loadFunc(argv[1]);
   Worker worker = Worker(funcs.first, funcs.second);
 
-  worker.receiveAndReply();
+  worker.run();
 
   return 0;
 }

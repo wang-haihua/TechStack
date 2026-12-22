@@ -15,28 +15,32 @@
 using std::string;
 using std::vector;
 
-std::pair<MapFunction, ReduceFunction> LoadFunc(const string& filename) {
-  void* handle = dlopen(filename.c_str(), RTLD_NOW | RTLD_LOCAL);
+std::pair<MapFunction, ReduceFunction> LoadFunc(const string &filename) {
+  void *handle = dlopen(filename.c_str(), RTLD_NOW | RTLD_LOCAL);
   if (handle == nullptr) {
-    throw std::runtime_error("Cannot load plugin " + filename + ": " + string(dlerror()));
+    throw std::runtime_error("Cannot load plugin " + filename + ": " +
+                             string(dlerror()));
   }
 
   MapFunction map = reinterpret_cast<MapFunction>(dlsym(handle, "Map"));
   if (map == nullptr) {
     dlclose(handle);
-    throw std::runtime_error("Cannot find Map in " + filename + ": " + string(dlerror()));
+    throw std::runtime_error("Cannot find Map in " + filename + ": " +
+                             string(dlerror()));
   }
 
-  ReduceFunction reduce = reinterpret_cast<ReduceFunction>(dlsym(handle, "Reduce"));
+  ReduceFunction reduce =
+      reinterpret_cast<ReduceFunction>(dlsym(handle, "Reduce"));
   if (reduce == nullptr) {
     dlclose(handle);
-    throw std::runtime_error("Cannot find Reduce in " + filename + ": " + string(dlerror()));
+    throw std::runtime_error("Cannot find Reduce in " + filename + ": " +
+                             string(dlerror()));
   }
 
   return {map, reduce};
 }
 
-bool ReadAll(const string path, string* contents) {
+bool ReadAll(const string path, string *contents) {
   std::ifstream input_file{path, std::ios::binary};
   if (!input_file.is_open()) {
     return false;
@@ -48,7 +52,7 @@ bool ReadAll(const string path, string* contents) {
   return !input_file.bad();
 }
 
-int main(int argc, char* argv[]) {
+int main(int argc, char *argv[]) {
   if (argc < 2) {
     std::cerr << "Usage: " << argv[0] << " <file>\n";
     return 1;
@@ -65,20 +69,20 @@ int main(int argc, char* argv[]) {
   }
 
   vector<KeyValue> intermediate;
-  for (const string& path : input_paths) {
+  for (const string &path : input_paths) {
     string contents;
-    if(!ReadAll(path, &contents)) {
+    if (!ReadAll(path, &contents)) {
       std::cerr << "Failed to read: " << path << "\n";
       return 1;
     }
     vector<KeyValue> interPerFile = map(path, contents);
-    intermediate.insert(intermediate.end(), interPerFile.begin(), interPerFile.end());
+    intermediate.insert(intermediate.end(), interPerFile.begin(),
+                        interPerFile.end());
   }
 
   // 根据 map 结果进行 reduce 计算
-  std::sort(intermediate.begin(), intermediate.end(), [](KeyValue a, KeyValue b){
-    return a.key < b.key;
-  });
+  std::sort(intermediate.begin(), intermediate.end(),
+            [](KeyValue a, KeyValue b) { return a.key < b.key; });
 
   string output_filename = "mr-out-0";
   std::ofstream output_file(output_filename, std::ios::binary);
@@ -107,7 +111,7 @@ int main(int argc, char* argv[]) {
     output_file << intermediate[i].key << ' ' << output << '\n';
 
     // 避免重复
-    i = j;
+    i = j - 1;
   }
 
   output_file.close();
