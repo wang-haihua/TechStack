@@ -1,0 +1,20 @@
+DistributedArchitect/6.824/my6.824/src/mr/master.cpp
+  h_51b670f7246921 3,18-31,36,42-54,57-64,73-78,81-83,91-94,111
+  h_51b670f7246921 17,32,84
+DistributedArchitect/6.824/my6.824/src/mr/worker.cpp
+  h_51b670f7246921 22-23,58,79-80,86,100-101,105,107,124-125,163
+  h_51b670f7246921 37,41,164
+DistributedArchitect/6.824/my6.824/include/mr/mr.h
+  h_51b670f7246921 23-30,35,37
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "48b45494e5941184bf1f972e3bf33e315fd1cc0b",
+  "prompts": {},
+  "humans": {
+    "h_51b670f7246921": {
+      "author": "wang-haihua <wang-haihua@foxmail.com>"
+    }
+  }
+}
