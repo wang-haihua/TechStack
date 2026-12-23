@@ -16,27 +16,25 @@ class Master {
 public:
   Master(vector<string> files, int nReduce) : files_(files), nReduce_(nReduce) {
     for (size_t i = 0; i < files.size(); i++) {
-      map_tasks_.push_back({.task_id = int(i),
-                            .type = TaskType::kMap,
-                            .input_paths = {files[i]}});
+      map_tasks_.push_back(
+          {.taskId = int(i), .type = TaskType::kMap, .inputPaths = {files[i]}});
     }
 
-    vector<string> reduce_input_paths;
+    vector<string> reduceInputPaths;
     for (size_t i = 0; i < map_tasks_.size(); i++) {
-      reduce_input_paths.push_back("partition-" + std::to_string(i) + "-0");
+      reduceInputPaths.push_back("partition-" + std::to_string(i) + "-0");
     }
 
-    reduce_task_ = Task{.task_id = 0,
-                        .type = TaskType::kReduce,
-                        .input_paths = reduce_input_paths};
+    reduce_task_ = Task{
+        .taskId = 0, .type = TaskType::kReduce, .inputPaths = reduceInputPaths};
   }
 
-  bool Done() {
-    const std::lock_guard<std::mutex> lock(mutex_); // 共享状态读写要加锁
+  bool done() {
+    const std::lock_guard<std::mutex> lock(mutex_);
     return reduce_task_.status == TaskStatus::kFinished;
   }
 
-  Task AssignTask() {
+  Task assignTask() {
     const std::lock_guard<std::mutex> lock(mutex_); // 共享状态读写要加锁
 
     if (reduce_task_.status == TaskStatus::kAssigned ||
@@ -48,8 +46,8 @@ public:
       if (reduce_task_.status == TaskStatus::kIdle) {
         reduce_task_.status = TaskStatus::kAssigned;
         clog << "[master] assign reduce task "
-             << std::to_string(reduce_task_.task_id) << " with file "
-             << reduce_task_.input_paths[0] << " to worker\n";
+             << std::to_string(reduce_task_.taskId) << " with file "
+             << reduce_task_.inputPaths[0] << " to worker\n";
         return reduce_task_;
       }
     }
@@ -58,8 +56,8 @@ public:
       if (map_tasks_[i].status == TaskStatus::kIdle) {
         map_tasks_[i].status = TaskStatus::kAssigned;
         clog << "[master] assign map task "
-             << std::to_string(map_tasks_[i].task_id) << " with file "
-             << map_tasks_[i].input_paths[0] << " to worker\n";
+             << std::to_string(map_tasks_[i].taskId) << " with file "
+             << map_tasks_[i].inputPaths[0] << " to worker\n";
         return map_tasks_[i];
       }
     }
@@ -67,21 +65,34 @@ public:
     return Task{};
   }
 
-  void ReportTask(bool success, Task task) {
+  void reportTask(bool success, Task task) {
     const std::lock_guard<std::mutex> lock(mutex_); // 共享状态读写要加锁
 
-    if (success && task.type == TaskType::kMap) {
-      map_tasks_[task.task_id].status = TaskStatus::kFinished;
-      map_finished_count_++;
-      if (map_finished_count_ == map_tasks_.size()) {
-        map_stage_end_ = true;
-        clog << "[master] map stage end.\n";
+    if (task.type == TaskType::kMap) {
+      if (success) {
+        map_tasks_[task.taskId].status = TaskStatus::kFinished;
+        map_finished_count_++;
+        if (map_finished_count_ == map_tasks_.size()) {
+          map_stage_end_ = true;
+          clog << "[master] map stage end.\n";
+        }
+      } else {
+        // task 执行失败要重置为 kIdle
+        map_tasks_[task.taskId].status = TaskStatus::kIdle;
       }
     }
 
-    if (success && task.type == TaskType::kReduce) {
-      reduce_task_.status = TaskStatus::kFinished;
+    if (task.type == TaskType::kReduce) {
+      if (success) {
+        reduce_task_.status = TaskStatus::kFinished;
+      } else {
+        reduce_task_.status = TaskStatus::kIdle;
+      }
     }
+
+    clog << "[master] " << (task.type == TaskType::kMap ? "map" : "reduce")
+         << " task " << task.taskId << (success ? " finished" : " failed")
+         << ".\n";
   }
 
 private:
@@ -92,7 +103,6 @@ private:
   Task reduce_task_;
   bool map_stage_end_ = false;
   size_t map_finished_count_ = 0;
-
   std::mutex mutex_;
 };
 
@@ -102,28 +112,28 @@ int main(int argc, char *argv[]) {
     return 1;
   }
 
-  vector<string> input_paths;
+  vector<string> inputPaths;
   for (int i = 1; i < argc; i++) {
-    input_paths.push_back(argv[i]);
+    inputPaths.push_back(argv[i]);
   }
 
   rpc::server server(8888);
-  Master master = Master(input_paths, 1);
+  Master master = Master(inputPaths, 1);
 
-  server.bind("AssignTask", [&master]() { return master.AssignTask(); });
-  server.bind("ReportTask", [&master](bool success, Task task) {
-    return master.ReportTask(success, task);
+  server.bind("assignTask", [&master]() { return master.assignTask(); });
+  server.bind("reportTask", [&master](bool success, Task task) {
+    return master.reportTask(success, task);
   });
-  server.bind("Done", [&master]() { return master.Done(); });
+  server.bind("done", [&master]() { return master.done(); });
   server.async_run();
 
   clog << "[master] started on localhost:8888\n";
 
-  while (!master.Done()) {
+  while (!master.done()) {
     std::this_thread::sleep_for(std::chrono::seconds(1));
   }
 
-  std::this_thread::sleep_for(std::chrono::seconds(1));
+  server.stop();
 
   return 0;
 }

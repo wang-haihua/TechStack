@@ -1,13 +1,17 @@
 #include "mr/mr.h"
+#include <algorithm>
 #include <chrono>
 #include <cstddef>
+#include <cstdio>
 #include <dlfcn.h>
+#include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <rpc/client.h>
 #include <rpc/rpc_error.h>
 #include <stdexcept>
 #include <string>
+#include <system_error>
 #include <thread>
 #include <vector>
 
@@ -24,113 +28,156 @@ public:
 
   void run() {
     while (true) {
-      rpc::client client("localhost", 8888);
+      try { // Worker 进行 rpc 重试，避免 master 没启动直接挂掉
+        rpc::client client("localhost", 8888);
 
-      clog << "[worker] try to ask master for assinging task\n";
-      Task task = client.call("AssignTask").as<Task>();
+        if (client.call("done").as<bool>()) {
+          break;
+        }
 
-      bool success = false;
-      bool has_task = false;
+        clog << "[worker] try to ask master for assigning task\n";
+        Task task = client.call("assignTask").as<Task>();
 
-      switch (task.type) {
-      case TaskType::kMap:
-        success = doMapTask(task);
-        has_task = true;
-        break;
-      case TaskType::kReduce:
-        success = doReduceTask(task);
-        has_task = true;
-        break;
-      case TaskType::kNone:
-        has_task = false;
-        break;
+        bool success = false;
+        switch (task.type) {
+        case TaskType::kMap:
+          success = doMapTask(task);
+          break;
+        case TaskType::kReduce:
+          success = doReduceTask(task);
+          break;
+        case TaskType::kNone:
+          std::this_thread::sleep_for(std::chrono::seconds(1));
+          continue;
+        }
+
+        client.call("reportTask", success, task);
+        clog << "[worker] task " << task.taskId
+             << (success ? " succeeded\n" : " failed\n");
+
+        if (success && task.type == TaskType::kReduce) {
+          break;
+        }
+      } catch (const std::system_error &error) {
+        std::cerr << "[worker] RPC connection failed: " << error.what()
+                  << "; retrying after 1 second\n";
+      } catch (const rpc::timeout &error) {
+        std::cerr << "[worker] RPC timed out: " << error.what()
+                  << "; retrying after 1 second\n";
+      } catch (const rpc::rpc_error &error) {
+        std::cerr << "[worker] RPC request failed: " << error.what()
+                  << "; retrying after 1 second\n";
       }
 
-      if (has_task) {
-        client.call("ReportTask", success, task);
-        clog << "[worker] perform " << task.task_id << " successfully\n";
-      }
-
-      if (client.call("Done").as<bool>()) {
-        break;
-      }
-
-      std::this_thread::sleep_for(std::chrono::seconds(3));
+      std::this_thread::sleep_for(std::chrono::seconds(1));
     }
   }
 
 private:
+  static bool commitFile(const string &outputPath, const string &tempPath,
+                         std::ofstream *outputFile);
+  static void cleanupFile(const string &path);
+
   MapFunction map_;
   ReduceFunction reduce_;
 };
 
 bool readAll(const string path, string *contents) {
-  std::ifstream input_file{path, std::ios::binary};
-  if (!input_file.is_open()) {
+  std::ifstream inputFile{path, std::ios::binary};
+  if (!inputFile.is_open()) {
     return false;
   }
 
-  contents->assign(std::istreambuf_iterator<char>{input_file},
+  contents->assign(std::istreambuf_iterator<char>{inputFile},
                    std::istreambuf_iterator<char>{});
 
-  return !input_file.bad();
+  return !inputFile.bad();
+}
+
+// 文件原子写入：先写临时文件，成功后原子重命名，避免读到半成品文件
+bool Worker::commitFile(const string &outputPath, const string &tempPath,
+                        std::ofstream *outputFile) {
+  outputFile->flush();
+  outputFile->close();
+
+  if (!outputFile->fail() &&
+      std::rename(tempPath.c_str(), outputPath.c_str()) == 0) {
+    return true;
+  }
+
+  std::cerr << "Failed to commit output: " << tempPath << std::endl;
+  cleanupFile(tempPath);
+  return false;
+}
+
+void Worker::cleanupFile(const string &path) {
+  std::error_code error;
+  std::filesystem::remove(path, error);
 }
 
 bool Worker::doMapTask(Task task) {
-  string output_filename = "partition-" + std::to_string(task.task_id) + "-0";
-  std::ofstream output_file(output_filename, std::ios::binary);
-  if (!output_file.is_open()) {
+  const string outputPath = "partition-" + std::to_string(task.taskId) + "-0";
+  const string tempPath = outputPath + ".tmp";
+  std::ofstream outputFile(tempPath, std::ios::binary | std::ios::trunc);
+  if (!outputFile.is_open()) {
+    cleanupFile(tempPath);
     return false;
   }
 
-  for (const string &path : task.input_paths) {
+  for (const string &path : task.inputPaths) {
     string contents;
     if (!readAll(path, &contents)) {
       std::cerr << "Failed to read: " << path << std::endl;
+      outputFile.close();
+      cleanupFile(tempPath);
       return false;
     }
-    vector<KeyValue> interPerFile = map_(path, contents);
-    for (const KeyValue &record : interPerFile) {
-      output_file << record.key << "\t" << record.value << "\n";
+    vector<KeyValue> intermediate = map_(path, contents);
+    for (const KeyValue &record : intermediate) {
+      outputFile << record.key << "\t" << record.value << "\n";
     }
   }
 
-  output_file.close();
+  if (!commitFile(outputPath, tempPath, &outputFile)) {
+    return false;
+  }
 
-  clog << "[worker] finised map task " << task.task_id << ".\n";
+  clog << "[worker] finished map task " << task.taskId << "\n";
 
   return true;
 }
 
 bool Worker::doReduceTask(Task task) {
   vector<KeyValue> intermediate;
-  for (const string &path : task.input_paths) {
-    std::ifstream input_file{path, std::ios::binary};
-    if (!input_file.is_open()) {
+  for (const string &path : task.inputPaths) {
+    std::ifstream inputFile{path, std::ios::binary};
+    if (!inputFile.is_open()) {
       return false;
     }
 
     string line;
-    while (std::getline(input_file, line)) {
+    while (std::getline(inputFile, line)) {
       const size_t separator = line.find('\t');
 
       intermediate.push_back(
           {line.substr(0, separator), line.substr(separator + 1)});
     }
 
-    if (input_file.bad()) {
+    if (inputFile.bad()) {
       return false;
     }
-    clog << "[worker] reduce task " << task.task_id << " reads file " << path
+    clog << "[worker] reduce task " << task.taskId << " reads file " << path
          << std::endl;
   }
 
   std::sort(intermediate.begin(), intermediate.end(),
             [](KeyValue a, KeyValue b) { return a.key < b.key; });
 
-  string output_filename = "mr-out-0";
-  std::ofstream output_file(output_filename, std::ios::binary);
-  if (!output_file.is_open()) {
+  const string outputPath = "mr-out-0";
+  const string tempPath = outputPath + ".tmp";
+  std::ofstream outputFile(tempPath, std::ios::binary | std::ios::trunc);
+  if (!outputFile.is_open()) {
+    cleanupFile(tempPath);
     return false;
   }
 
@@ -152,15 +199,17 @@ bool Worker::doReduceTask(Task task) {
     string output = reduce_(intermediate[i].key, values);
 
     // 输出到结果文件
-    output_file << intermediate[i].key << ' ' << output << '\n';
+    outputFile << intermediate[i].key << ' ' << output << '\n';
 
     // 避免重复
     i = j - 1;
   }
 
-  output_file.close();
+  if (!commitFile(outputPath, tempPath, &outputFile)) {
+    return false;
+  }
 
-  clog << "[worker] finised reduce task " << task.task_id << ".\n";
+  clog << "[worker] finished reduce task " << task.taskId << "\n";
 
   return true;
 }

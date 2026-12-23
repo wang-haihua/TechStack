@@ -29,12 +29,12 @@ enum class TaskStatus {
 MSGPACK_ADD_ENUM(TaskStatus)
 
 struct Task {
-  int task_id = -1;
+  int taskId = -1;
   TaskType type = TaskType::kNone;
-  std::vector<std::string> input_paths;
+  std::vector<std::string> inputPaths;
   TaskStatus status = TaskStatus::kIdle;
 
-  MSGPACK_DEFINE(task_id, type, input_paths, status);
+  MSGPACK_DEFINE(taskId, type, inputPaths, status);
 };
 
 // 定义函数指针类型 MapFunction 和 ReduceFunction
