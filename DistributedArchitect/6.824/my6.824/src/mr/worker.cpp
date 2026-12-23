@@ -19,8 +19,8 @@ class Worker {
 public:
   Worker(MapFunction map, ReduceFunction reduce) : map_(map), reduce_(reduce) {}
 
-  bool doMapTask(vector<string> input_paths);
-  bool doReduceTask(vector<string> input_paths);
+  bool doMapTask(Task task);
+  bool doReduceTask(Task task);
 
   void run() {
     while (true) {
@@ -34,11 +34,11 @@ public:
 
       switch (task.type) {
       case TaskType::kMap:
-        success = doMapTask(task.input_paths);
+        success = doMapTask(task);
         has_task = true;
         break;
       case TaskType::kReduce:
-        success = doReduceTask(task.input_paths);
+        success = doReduceTask(task);
         has_task = true;
         break;
       case TaskType::kNone:
@@ -55,7 +55,7 @@ public:
         break;
       }
 
-      std::this_thread::sleep_for(std::chrono::seconds(10));
+      std::this_thread::sleep_for(std::chrono::seconds(3));
     }
   }
 
@@ -76,14 +76,14 @@ bool readAll(const string path, string *contents) {
   return !input_file.bad();
 }
 
-bool Worker::doMapTask(vector<string> input_paths) {
-  string output_filename = "partition-0";
+bool Worker::doMapTask(Task task) {
+  string output_filename = "partition-" + std::to_string(task.task_id) + "-0";
   std::ofstream output_file(output_filename, std::ios::binary);
   if (!output_file.is_open()) {
     return false;
   }
 
-  for (const string &path : input_paths) {
+  for (const string &path : task.input_paths) {
     string contents;
     if (!readAll(path, &contents)) {
       std::cerr << "Failed to read: " << path << std::endl;
@@ -97,12 +97,14 @@ bool Worker::doMapTask(vector<string> input_paths) {
 
   output_file.close();
 
+  clog << "[worker] finised map task " << task.task_id << ".\n";
+
   return true;
 }
 
-bool Worker::doReduceTask(vector<string> input_paths) {
+bool Worker::doReduceTask(Task task) {
   vector<KeyValue> intermediate;
-  for (const string &path : input_paths) {
+  for (const string &path : task.input_paths) {
     std::ifstream input_file{path, std::ios::binary};
     if (!input_file.is_open()) {
       return false;
@@ -119,6 +121,8 @@ bool Worker::doReduceTask(vector<string> input_paths) {
     if (input_file.bad()) {
       return false;
     }
+    clog << "[worker] reduce task " << task.task_id << " reads file " << path
+         << std::endl;
   }
 
   std::sort(intermediate.begin(), intermediate.end(),
@@ -155,6 +159,8 @@ bool Worker::doReduceTask(vector<string> input_paths) {
   }
 
   output_file.close();
+
+  clog << "[worker] finised reduce task " << task.task_id << ".\n";
 
   return true;
 }
