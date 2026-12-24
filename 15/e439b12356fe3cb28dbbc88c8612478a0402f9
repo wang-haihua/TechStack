@@ -1,0 +1,32 @@
+DistributedArchitect/6.824/my6.824/src/mr/worker.cpp
+  s_262312741c8d19::t_d10b45761b4711 117-130,139,142,144,148-151
+  h_51b670f7246921 9,25-26,37,47,50-51,79,116,143,152,162-165,182,188,252-253,258-259
+  h_51b670f7246921 181
+DistributedArchitect/6.824/my6.824/include/mr/mr.h
+  h_51b670f7246921 18-19,34,37-38,40
+DistributedArchitect/6.824/my6.824/src/mr/master.cpp
+  h_51b670f7246921 9,20,22-25,28-29,31-34,40,43,46-48,54-56,58-61,70-71,76,98-103,105-106,120,123-124,126,141,143-144
+  s_262312741c8d19::t_dd4eb7817a51fd 51-52
+  h_51b670f7246921 21,30,57,145
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "15e439b12356fe3cb28dbbc88c8612478a0402f9",
+  "prompts": {},
+  "humans": {
+    "h_51b670f7246921": {
+      "author": "wang-haihua <wang-haihua@foxmail.com>"
+    }
+  },
+  "sessions": {
+    "s_262312741c8d19": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c51376d7-2475-4a7c-b517-0b58d2b476e0",
+        "model": "JD-Kimi-K3.1"
+      },
+      "human_author": "wang-haihua <wang-haihua@foxmail.com>"
+    }
+  }
+}
