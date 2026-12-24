@@ -13,9 +13,10 @@ struct KeyValue {
 };
 
 enum class TaskType {
-  kNone,
   kMap,
   kReduce,
+  kWait,
+  kExit,
 };
 
 MSGPACK_ADD_ENUM(TaskType)
@@ -30,11 +31,13 @@ MSGPACK_ADD_ENUM(TaskStatus)
 
 struct Task {
   int taskId = -1;
-  TaskType type = TaskType::kNone;
+  TaskType type = TaskType::kWait;
   std::vector<std::string> inputPaths;
   TaskStatus status = TaskStatus::kIdle;
+  int nMap = 0;
+  int nReduce = 0;
 
-  MSGPACK_DEFINE(taskId, type, inputPaths, status);
+  MSGPACK_DEFINE(taskId, type, inputPaths, status, nMap, nReduce);
 };
 
 // 定义函数指针类型 MapFunction 和 ReduceFunction

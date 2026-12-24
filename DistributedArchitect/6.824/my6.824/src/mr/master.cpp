@@ -6,6 +6,7 @@
 #include <rpc/server.h>
 #include <string>
 #include <thread>
+#include <unordered_set>
 #include <vector>
 
 using std::clog;
@@ -16,39 +17,48 @@ class Master {
 public:
   Master(vector<string> files, int nReduce) : files_(files), nReduce_(nReduce) {
     for (size_t i = 0; i < files.size(); i++) {
-      map_tasks_.push_back(
-          {.taskId = int(i), .type = TaskType::kMap, .inputPaths = {files[i]}});
+      map_tasks_.push_back({.taskId = static_cast<int>(i),
+                            .type = TaskType::kMap,
+                            .inputPaths = {files[i]},
+                            .status = TaskStatus::kIdle,
+                            .nMap = static_cast<int>(files.size()),
+                            .nReduce = nReduce});
     }
 
-    vector<string> reduceInputPaths;
-    for (size_t i = 0; i < map_tasks_.size(); i++) {
-      reduceInputPaths.push_back("partition-" + std::to_string(i) + "-0");
+    for (int i = 0; i < nReduce; i++) {
+      reduce_tasks_.push_back({.taskId = i,
+                               .type = TaskType::kReduce,
+                               .inputPaths = {},
+                               .status = TaskStatus::kIdle,
+                               .nMap = static_cast<int>(map_tasks_.size()),
+                               .nReduce = nReduce});
     }
-
-    reduce_task_ = Task{
-        .taskId = 0, .type = TaskType::kReduce, .inputPaths = reduceInputPaths};
   }
 
   bool done() {
     const std::lock_guard<std::mutex> lock(mutex_);
-    return reduce_task_.status == TaskStatus::kFinished;
+    return reduce_stage_end_ && workerList_.empty();
   }
 
-  Task assignTask() {
+  Task assignTask(string workerId) {
     const std::lock_guard<std::mutex> lock(mutex_); // 共享状态读写要加锁
 
-    if (reduce_task_.status == TaskStatus::kAssigned ||
-        reduce_task_.status == TaskStatus::kFinished) {
-      return Task{};
+    if (reduce_stage_end_) {
+      workerList_.erase(workerId);
+      return Task{.type = TaskType::kExit};
     }
 
+    workerList_.insert(workerId);
+
     if (map_stage_end_) {
-      if (reduce_task_.status == TaskStatus::kIdle) {
-        reduce_task_.status = TaskStatus::kAssigned;
-        clog << "[master] assign reduce task "
-             << std::to_string(reduce_task_.taskId) << " with file "
-             << reduce_task_.inputPaths[0] << " to worker\n";
-        return reduce_task_;
+      for (size_t i = 0; i < reduce_tasks_.size(); i++) {
+        if (reduce_tasks_[i].status == TaskStatus::kIdle) {
+          reduce_tasks_[i].status = TaskStatus::kAssigned;
+          clog << "[master] assign reduce task "
+               << std::to_string(reduce_tasks_[i].taskId) << " to worker "
+               << workerId << std::endl;
+          return reduce_tasks_[i];
+        }
       }
     }
 
@@ -57,12 +67,13 @@ public:
         map_tasks_[i].status = TaskStatus::kAssigned;
         clog << "[master] assign map task "
              << std::to_string(map_tasks_[i].taskId) << " with file "
-             << map_tasks_[i].inputPaths[0] << " to worker\n";
+             << map_tasks_[i].inputPaths[0] << " to worker " << workerId
+             << std::endl;
         return map_tasks_[i];
       }
     }
 
-    return Task{};
+    return Task{.type = TaskType::kWait};
   }
 
   void reportTask(bool success, Task task) {
@@ -84,9 +95,15 @@ public:
 
     if (task.type == TaskType::kReduce) {
       if (success) {
-        reduce_task_.status = TaskStatus::kFinished;
+        reduce_tasks_[task.taskId].status = TaskStatus::kFinished;
+        reduce_finished_count_++;
+        if (reduce_finished_count_ == reduce_tasks_.size()) {
+          reduce_stage_end_ = true;
+          clog << "[master] reduce stage end.\n";
+        }
       } else {
-        reduce_task_.status = TaskStatus::kIdle;
+        // task 执行失败要重置为 kIdle
+        reduce_tasks_[task.taskId].status = TaskStatus::kIdle;
       }
     }
 
@@ -100,10 +117,13 @@ private:
   int nReduce_;
 
   vector<Task> map_tasks_;
-  Task reduce_task_;
+  vector<Task> reduce_tasks_;
   bool map_stage_end_ = false;
   size_t map_finished_count_ = 0;
+  bool reduce_stage_end_ = false;
+  size_t reduce_finished_count_ = 0;
   std::mutex mutex_;
+  std::unordered_set<string> workerList_;
 };
 
 int main(int argc, char *argv[]) {
@@ -118,9 +138,11 @@ int main(int argc, char *argv[]) {
   }
 
   rpc::server server(8888);
-  Master master = Master(inputPaths, 1);
+  Master master = Master(inputPaths, 2);
 
-  server.bind("assignTask", [&master]() { return master.assignTask(); });
+  server.bind("assignTask", [&master](string workerId) {
+    return master.assignTask(workerId);
+  });
   server.bind("reportTask", [&master](bool success, Task task) {
     return master.reportTask(success, task);
   });

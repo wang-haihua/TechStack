@@ -6,6 +6,7 @@
 #include <dlfcn.h>
 #include <filesystem>
 #include <fstream>
+#include <functional>
 #include <iostream>
 #include <rpc/client.h>
 #include <rpc/rpc_error.h>
@@ -21,7 +22,8 @@ using std::vector;
 
 class Worker {
 public:
-  Worker(MapFunction map, ReduceFunction reduce) : map_(map), reduce_(reduce) {}
+  Worker(MapFunction map, ReduceFunction reduce, string workerId)
+      : map_(map), reduce_(reduce), workerId_(workerId) {}
 
   bool doMapTask(Task task);
   bool doReduceTask(Task task);
@@ -31,12 +33,8 @@ public:
       try { // Worker 进行 rpc 重试，避免 master 没启动直接挂掉
         rpc::client client("localhost", 8888);
 
-        if (client.call("done").as<bool>()) {
-          break;
-        }
-
         clog << "[worker] try to ask master for assigning task\n";
-        Task task = client.call("assignTask").as<Task>();
+        Task task = client.call("assignTask", workerId_).as<Task>();
 
         bool success = false;
         switch (task.type) {
@@ -46,18 +44,16 @@ public:
         case TaskType::kReduce:
           success = doReduceTask(task);
           break;
-        case TaskType::kNone:
+        case TaskType::kWait:
           std::this_thread::sleep_for(std::chrono::seconds(1));
           continue;
+        case TaskType::kExit:
+          return;
         }
 
         client.call("reportTask", success, task);
         clog << "[worker] task " << task.taskId
              << (success ? " succeeded\n" : " failed\n");
-
-        if (success && task.type == TaskType::kReduce) {
-          break;
-        }
       } catch (const std::system_error &error) {
         std::cerr << "[worker] RPC connection failed: " << error.what()
                   << "; retrying after 1 second\n";
@@ -80,6 +76,7 @@ private:
 
   MapFunction map_;
   ReduceFunction reduce_;
+  string workerId_;
 };
 
 bool readAll(const string path, string *contents) {
@@ -116,30 +113,43 @@ void Worker::cleanupFile(const string &path) {
 }
 
 bool Worker::doMapTask(Task task) {
-  const string outputPath = "partition-" + std::to_string(task.taskId) + "-0";
-  const string tempPath = outputPath + ".tmp";
-  std::ofstream outputFile(tempPath, std::ios::binary | std::ios::trunc);
-  if (!outputFile.is_open()) {
-    cleanupFile(tempPath);
-    return false;
+  // 批量创建 partition 中间文件，没数据的也保留空文件
+  vector<std::ofstream> outputFiles(task.nReduce);
+  vector<string> tempPaths(task.nReduce);
+  vector<string> outputPaths(task.nReduce);
+
+  for (int partition = 0; partition < task.nReduce; ++partition) {
+    outputPaths[partition] = "partition-" + std::to_string(task.taskId) + "-" +
+                             std::to_string(partition);
+    tempPaths[partition] = outputPaths[partition] + ".tmp";
+    outputFiles[partition].open(tempPaths[partition],
+                                std::ios::binary | std::ios::trunc);
+    if (!outputFiles[partition].is_open()) {
+      cleanupFile(tempPaths[partition]);
+      return false;
+    }
   }
 
   for (const string &path : task.inputPaths) {
     string contents;
     if (!readAll(path, &contents)) {
       std::cerr << "Failed to read: " << path << std::endl;
-      outputFile.close();
-      cleanupFile(tempPath);
       return false;
     }
+
     vector<KeyValue> intermediate = map_(path, contents);
     for (const KeyValue &record : intermediate) {
-      outputFile << record.key << "\t" << record.value << "\n";
+      const int partition =
+          static_cast<int>(std::hash<string>{}(record.key) % task.nReduce);
+      outputFiles[partition] << record.key << "\t" << record.value << "\n";
     }
   }
 
-  if (!commitFile(outputPath, tempPath, &outputFile)) {
-    return false;
+  for (int partition = 0; partition < task.nReduce; ++partition) {
+    if (!commitFile(outputPaths[partition], tempPaths[partition],
+                    &outputFiles[partition])) {
+      return false;
+    }
   }
 
   clog << "[worker] finished map task " << task.taskId << "\n";
@@ -149,8 +159,10 @@ bool Worker::doMapTask(Task task) {
 
 bool Worker::doReduceTask(Task task) {
   vector<KeyValue> intermediate;
-  for (const string &path : task.inputPaths) {
-    std::ifstream inputFile{path, std::ios::binary};
+  for (int i = 0; i < task.nMap; i++) {
+    const string inputPath =
+        "partition-" + std::to_string(i) + "-" + std::to_string(task.taskId);
+    std::ifstream inputFile{inputPath, std::ios::binary};
     if (!inputFile.is_open()) {
       return false;
     }
@@ -166,14 +178,14 @@ bool Worker::doReduceTask(Task task) {
     if (inputFile.bad()) {
       return false;
     }
-    clog << "[worker] reduce task " << task.taskId << " reads file " << path
-         << std::endl;
+    clog << "[worker] reduce task " << task.taskId << " reads file "
+         << inputPath << std::endl;
   }
 
   std::sort(intermediate.begin(), intermediate.end(),
             [](KeyValue a, KeyValue b) { return a.key < b.key; });
 
-  const string outputPath = "mr-out-0";
+  const string outputPath = "mr-out-" + std::to_string(task.taskId);
   const string tempPath = outputPath + ".tmp";
   std::ofstream outputFile(tempPath, std::ios::binary | std::ios::trunc);
   if (!outputFile.is_open()) {
@@ -237,13 +249,14 @@ std::pair<MapFunction, ReduceFunction> loadFunc(const string &filename) {
 }
 
 int main(int argc, char *argv[]) {
-  if (argc < 2) {
-    std::cerr << "Usage: worker xxx.so" << std::endl;
+  if (argc < 3) {
+    std::cerr << "Usage: worker xxx.so <workerId>" << std::endl;
     return 1;
   }
 
   std::pair<MapFunction, ReduceFunction> funcs = loadFunc(argv[1]);
-  Worker worker = Worker(funcs.first, funcs.second);
+  string workerId = argv[2];
+  Worker worker = Worker(funcs.first, funcs.second, workerId);
 
   worker.run();
 
