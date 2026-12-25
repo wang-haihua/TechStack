@@ -2,11 +2,11 @@
 #include <chrono>
 #include <cstddef>
 #include <iostream>
+#include <map>
 #include <mutex>
 #include <rpc/server.h>
 #include <string>
 #include <thread>
-#include <unordered_set>
 #include <vector>
 
 using std::clog;
@@ -15,12 +15,11 @@ using std::vector;
 
 class Master {
 public:
-  Master(vector<string> files, int nReduce) : files_(files), nReduce_(nReduce) {
+  Master(vector<string> files, int nReduce) : files_(files) {
     for (size_t i = 0; i < files.size(); i++) {
       map_tasks_.push_back({.taskId = static_cast<int>(i),
                             .type = TaskType::kMap,
                             .inputPaths = {files[i]},
-                            .status = TaskStatus::kIdle,
                             .nMap = static_cast<int>(files.size()),
                             .nReduce = nReduce});
     }
@@ -28,10 +27,26 @@ public:
     for (int i = 0; i < nReduce; i++) {
       reduce_tasks_.push_back({.taskId = i,
                                .type = TaskType::kReduce,
-                               .inputPaths = {},
-                               .status = TaskStatus::kIdle,
                                .nMap = static_cast<int>(map_tasks_.size()),
                                .nReduce = nReduce});
+    }
+  }
+
+  void maintain() {
+    const std::lock_guard<std::mutex> lock(mutex_);
+    reclaimExpiredTasks();
+
+    if (reduce_stage_end_) {
+      const auto now = std::chrono::steady_clock::now();
+      for (auto worker = workerList_.begin(); worker != workerList_.end();) {
+        if (now - worker->second > std::chrono::seconds(30)) {
+          clog << "[master] worker " << worker->first
+               << " unreachable; no longer waiting for Exit\n";
+          worker = workerList_.erase(worker);
+        } else {
+          ++worker;
+        }
+      }
     }
   }
 
@@ -40,90 +55,109 @@ public:
     return reduce_stage_end_ && workerList_.empty();
   }
 
-  Task assignTask(string workerId) {
-    const std::lock_guard<std::mutex> lock(mutex_); // 共享状态读写要加锁
+  Task assignTask(const string &workerId) {
+    const std::lock_guard<std::mutex> lock(mutex_);
 
     if (reduce_stage_end_) {
       workerList_.erase(workerId);
       return Task{.type = TaskType::kExit};
     }
 
-    workerList_.insert(workerId);
+    workerList_[workerId] = std::chrono::steady_clock::now();
+    reclaimExpiredTasks();
 
-    if (map_stage_end_) {
-      for (size_t i = 0; i < reduce_tasks_.size(); i++) {
-        if (reduce_tasks_[i].status == TaskStatus::kIdle) {
-          reduce_tasks_[i].status = TaskStatus::kAssigned;
-          clog << "[master] assign reduce task "
-               << std::to_string(reduce_tasks_[i].taskId) << " to worker "
-               << workerId << std::endl;
-          return reduce_tasks_[i];
+    if (!map_stage_end_) {
+      for (Task &task : map_tasks_) {
+        if (task.status == TaskStatus::kIdle) {
+          return assign(task);
         }
       }
-    }
-
-    for (size_t i = 0; i < map_tasks_.size(); i++) {
-      if (map_tasks_[i].status == TaskStatus::kIdle) {
-        map_tasks_[i].status = TaskStatus::kAssigned;
-        clog << "[master] assign map task "
-             << std::to_string(map_tasks_[i].taskId) << " with file "
-             << map_tasks_[i].inputPaths[0] << " to worker " << workerId
-             << std::endl;
-        return map_tasks_[i];
+    } else {
+      for (Task &task : reduce_tasks_) {
+        if (task.status == TaskStatus::kIdle) {
+          return assign(task);
+        }
       }
     }
 
     return Task{.type = TaskType::kWait};
   }
 
-  void reportTask(bool success, Task task) {
-    const std::lock_guard<std::mutex> lock(mutex_); // 共享状态读写要加锁
+  void reportTask(const string &workerId, bool success, const Task &task) {
+    const std::lock_guard<std::mutex> lock(mutex_);
 
+    vector<Task> *tasks = nullptr;
     if (task.type == TaskType::kMap) {
-      if (success) {
-        map_tasks_[task.taskId].status = TaskStatus::kFinished;
-        map_finished_count_++;
-        if (map_finished_count_ == map_tasks_.size()) {
-          map_stage_end_ = true;
-          clog << "[master] map stage end.\n";
-        }
-      } else {
-        // task 执行失败要重置为 kIdle
-        map_tasks_[task.taskId].status = TaskStatus::kIdle;
-      }
+      tasks = &map_tasks_;
+    } else if (task.type == TaskType::kReduce) {
+      tasks = &reduce_tasks_;
+    } else {
+      return;
     }
 
-    if (task.type == TaskType::kReduce) {
-      if (success) {
-        reduce_tasks_[task.taskId].status = TaskStatus::kFinished;
-        reduce_finished_count_++;
-        if (reduce_finished_count_ == reduce_tasks_.size()) {
-          reduce_stage_end_ = true;
-          clog << "[master] reduce stage end.\n";
-        }
-      } else {
-        // task 执行失败要重置为 kIdle
-        reduce_tasks_[task.taskId].status = TaskStatus::kIdle;
-      }
+    if (task.taskId < 0 || static_cast<size_t>(task.taskId) >= tasks->size()) {
+      return;
     }
 
-    clog << "[master] " << (task.type == TaskType::kMap ? "map" : "reduce")
-         << " task " << task.taskId << (success ? " finished" : " failed")
-         << ".\n";
+    Task &current = (*tasks)[task.taskId];
+    if (current.status != TaskStatus::kAssigned ||
+        current.attempt != task.attempt) {
+      return; // Ignore duplicate reports and late reports from old attempts.
+    }
+
+    // A legitimate task report also proves that this Worker is alive.
+    workerList_[workerId] = std::chrono::steady_clock::now();
+
+    if (!success) {
+      current.status = TaskStatus::kIdle;
+      return;
+    }
+
+    current.status = TaskStatus::kFinished;
+    if (task.type == TaskType::kMap) {
+      ++map_finished_count_;
+      map_stage_end_ = map_finished_count_ == map_tasks_.size();
+    } else {
+      ++reduce_finished_count_;
+      reduce_stage_end_ = reduce_finished_count_ == reduce_tasks_.size();
+    }
+
+    clog << "[master] task " << task.taskId << " attempt " << task.attempt
+         << " finished\n";
   }
 
 private:
-  vector<string> files_;
-  int nReduce_;
+  Task assign(Task &task) {
+    task.status = TaskStatus::kAssigned;
+    task.assignTime = std::chrono::steady_clock::now();
+    ++task.attempt;
+    clog << "[master] assign task " << task.taskId << " attempt "
+         << task.attempt << "\n";
+    return task;
+  }
 
+  void reclaimExpiredTasks() {
+    const auto now = std::chrono::steady_clock::now();
+    vector<Task> &tasks = map_stage_end_ ? reduce_tasks_ : map_tasks_;
+
+    for (Task &task : tasks) {
+      if (task.status == TaskStatus::kAssigned &&
+          now - task.assignTime > std::chrono::seconds(10)) {
+        task.status = TaskStatus::kIdle;
+        clog << "[master] task " << task.taskId << " timed out\n";
+      }
+    }
+  }
+
+  vector<string> files_;
   vector<Task> map_tasks_;
   vector<Task> reduce_tasks_;
-  bool map_stage_end_ = false;
   size_t map_finished_count_ = 0;
-  bool reduce_stage_end_ = false;
   size_t reduce_finished_count_ = 0;
+  bool map_stage_end_ = false;
+  bool reduce_stage_end_ = false;
+  std::map<string, std::chrono::steady_clock::time_point> workerList_;
   std::mutex mutex_;
-  std::unordered_set<string> workerList_;
 };
 
 int main(int argc, char *argv[]) {
@@ -138,24 +172,22 @@ int main(int argc, char *argv[]) {
   }
 
   rpc::server server(8888);
-  Master master = Master(inputPaths, 2);
+  Master master(inputPaths, 2);
 
   server.bind("assignTask", [&master](string workerId) {
     return master.assignTask(workerId);
   });
-  server.bind("reportTask", [&master](bool success, Task task) {
-    return master.reportTask(success, task);
-  });
-  server.bind("done", [&master]() { return master.done(); });
+  server.bind("reportTask",
+              [&master](string workerId, bool success, Task task) {
+                master.reportTask(workerId, success, task);
+              });
   server.async_run();
 
-  clog << "[master] started on localhost:8888\n";
-
   while (!master.done()) {
+    master.maintain();
     std::this_thread::sleep_for(std::chrono::seconds(1));
   }
 
-  server.stop();
-
+  clog << "[master] all tasks completed; workers have exited\n";
   return 0;
 }

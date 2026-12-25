@@ -51,7 +51,7 @@ public:
           return;
         }
 
-        client.call("reportTask", success, task);
+        client.call("reportTask", workerId_, success, task);
         clog << "[worker] task " << task.taskId
              << (success ? " succeeded\n" : " failed\n");
       } catch (const std::system_error &error) {
@@ -121,7 +121,8 @@ bool Worker::doMapTask(Task task) {
   for (int partition = 0; partition < task.nReduce; ++partition) {
     outputPaths[partition] = "partition-" + std::to_string(task.taskId) + "-" +
                              std::to_string(partition);
-    tempPaths[partition] = outputPaths[partition] + ".tmp";
+    tempPaths[partition] =
+        outputPaths[partition] + ".tmp." + std::to_string(task.attempt);
     outputFiles[partition].open(tempPaths[partition],
                                 std::ios::binary | std::ios::trunc);
     if (!outputFiles[partition].is_open()) {
@@ -186,7 +187,7 @@ bool Worker::doReduceTask(Task task) {
             [](KeyValue a, KeyValue b) { return a.key < b.key; });
 
   const string outputPath = "mr-out-" + std::to_string(task.taskId);
-  const string tempPath = outputPath + ".tmp";
+  const string tempPath = outputPath + ".tmp." + std::to_string(task.attempt);
   std::ofstream outputFile(tempPath, std::ios::binary | std::ios::trunc);
   if (!outputFile.is_open()) {
     cleanupFile(tempPath);

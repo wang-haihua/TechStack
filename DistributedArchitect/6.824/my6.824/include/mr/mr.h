@@ -1,6 +1,7 @@
 #ifndef MR_H
 #define MR_H
 
+#include <chrono>
 #include <rpc/msgpack.hpp>
 #include <rpc/msgpack/adaptor/define.hpp>
 
@@ -36,8 +37,11 @@ struct Task {
   TaskStatus status = TaskStatus::kIdle;
   int nMap = 0;
   int nReduce = 0;
+  std::chrono::steady_clock::time_point assignTime;
+  int attempt = 0;
+  std::string workerId;
 
-  MSGPACK_DEFINE(taskId, type, inputPaths, status, nMap, nReduce);
+  MSGPACK_DEFINE(taskId, type, inputPaths, status, nMap, nReduce, attempt);
 };
 
 // 定义函数指针类型 MapFunction 和 ReduceFunction
