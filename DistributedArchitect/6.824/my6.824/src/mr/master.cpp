@@ -1,193 +1,229 @@
 #include "mr/mr.h"
+
+#include <algorithm>
 #include <chrono>
-#include <cstddef>
 #include <iostream>
 #include <map>
 #include <mutex>
 #include <rpc/server.h>
+#include <stdexcept>
 #include <string>
 #include <thread>
+#include <utility>
 #include <vector>
 
-using std::clog;
-using std::string;
-using std::vector;
+namespace mr {
+namespace {
+using Clock = std::chrono::steady_clock;
+
+struct Config {
+  int reduceCount = 2;
+  std::chrono::seconds taskTimeout{10};
+  std::chrono::seconds workerTimeout{30};
+  std::chrono::milliseconds maintenanceInterval{1000};
+};
+
+// Scheduler-only state. These fields don't cross process boundaries.
+struct TaskRecord {
+  Task task;
+  TaskStatus status = TaskStatus::kIdle;
+  Clock::time_point assignedAt{};
+};
 
 class Master {
 public:
-  Master(vector<string> files, int nReduce) : files_(files) {
-    for (size_t i = 0; i < files.size(); i++) {
-      map_tasks_.push_back({.taskId = static_cast<int>(i),
-                            .type = TaskType::kMap,
-                            .inputPaths = {files[i]},
-                            .nMap = static_cast<int>(files.size()),
-                            .nReduce = nReduce});
-    }
+  Master(std::vector<std::string> inputPaths, Config config = {})
+      : config_(validated(config, inputPaths)),
+        mapTasks_(createMaps(std::move(inputPaths), config_)),
+        reduceTasks_(createReduces(mapTasks_.size(), config_)) {}
 
-    for (int i = 0; i < nReduce; i++) {
-      reduce_tasks_.push_back({.taskId = i,
-                               .type = TaskType::kReduce,
-                               .nMap = static_cast<int>(map_tasks_.size()),
-                               .nReduce = nReduce});
+  static Config validated(Config config,
+                          const std::vector<std::string> &inputPaths) {
+    if (inputPaths.empty() || config.reduceCount <= 0) {
+      throw std::invalid_argument("MapReduce requires inputs and partitions");
     }
+    return config;
   }
 
-  void maintain() {
-    const std::lock_guard<std::mutex> lock(mutex_);
-    reclaimExpiredTasks();
-
-    if (reduce_stage_end_) {
-      const auto now = std::chrono::steady_clock::now();
-      for (auto worker = workerList_.begin(); worker != workerList_.end();) {
-        if (now - worker->second > std::chrono::seconds(30)) {
-          clog << "[master] worker " << worker->first
-               << " unreachable; no longer waiting for Exit\n";
-          worker = workerList_.erase(worker);
-        } else {
-          ++worker;
-        }
-      }
-    }
-  }
-
-  bool done() {
-    const std::lock_guard<std::mutex> lock(mutex_);
-    return reduce_stage_end_ && workerList_.empty();
-  }
-
-  Task assignTask(const string &workerId) {
-    const std::lock_guard<std::mutex> lock(mutex_);
-
-    if (reduce_stage_end_) {
-      workerList_.erase(workerId);
-      return Task{.type = TaskType::kExit};
-    }
-
-    workerList_[workerId] = std::chrono::steady_clock::now();
-    reclaimExpiredTasks();
-
-    if (!map_stage_end_) {
-      for (Task &task : map_tasks_) {
-        if (task.status == TaskStatus::kIdle) {
-          return assign(task);
-        }
-      }
-    } else {
-      for (Task &task : reduce_tasks_) {
-        if (task.status == TaskStatus::kIdle) {
-          return assign(task);
-        }
-      }
-    }
-
-    return Task{.type = TaskType::kWait};
-  }
-
-  void reportTask(const string &workerId, bool success, const Task &task) {
-    const std::lock_guard<std::mutex> lock(mutex_);
-
-    vector<Task> *tasks = nullptr;
-    if (task.type == TaskType::kMap) {
-      tasks = &map_tasks_;
-    } else if (task.type == TaskType::kReduce) {
-      tasks = &reduce_tasks_;
-    } else {
-      return;
-    }
-
-    if (task.taskId < 0 || static_cast<size_t>(task.taskId) >= tasks->size()) {
-      return;
-    }
-
-    Task &current = (*tasks)[task.taskId];
-    if (current.status != TaskStatus::kAssigned ||
-        current.attempt != task.attempt) {
-      return; // Ignore duplicate reports and late reports from old attempts.
-    }
-
-    // A legitimate task report also proves that this Worker is alive.
-    workerList_[workerId] = std::chrono::steady_clock::now();
-
-    if (!success) {
-      current.status = TaskStatus::kIdle;
-      return;
-    }
-
-    current.status = TaskStatus::kFinished;
-    if (task.type == TaskType::kMap) {
-      ++map_finished_count_;
-      map_stage_end_ = map_finished_count_ == map_tasks_.size();
-    } else {
-      ++reduce_finished_count_;
-      reduce_stage_end_ = reduce_finished_count_ == reduce_tasks_.size();
-    }
-
-    clog << "[master] task " << task.taskId << " attempt " << task.attempt
-         << " finished\n";
-  }
+  Task assignTask(const std::string &workerId);
+  void reportTask(const std::string &workerId, bool success, Task reported);
+  void maintain();
+  bool done() const;
 
 private:
-  Task assign(Task &task) {
-    task.status = TaskStatus::kAssigned;
-    task.assignTime = std::chrono::steady_clock::now();
-    ++task.attempt;
-    clog << "[master] assign task " << task.taskId << " attempt "
-         << task.attempt << "\n";
-    return task;
-  }
-
-  void reclaimExpiredTasks() {
-    const auto now = std::chrono::steady_clock::now();
-    vector<Task> &tasks = map_stage_end_ ? reduce_tasks_ : map_tasks_;
-
-    for (Task &task : tasks) {
-      if (task.status == TaskStatus::kAssigned &&
-          now - task.assignTime > std::chrono::seconds(10)) {
-        task.status = TaskStatus::kIdle;
-        clog << "[master] task " << task.taskId << " timed out\n";
-      }
+  std::vector<TaskRecord> &activeTasks();
+  std::vector<TaskRecord> createMaps(std::vector<std::string> inputPaths,
+                                     const Config &config) {
+    std::vector<TaskRecord> tasks;
+    for (std::string &path : inputPaths) {
+      tasks.push_back({.task = {.taskId = static_cast<int>(tasks.size()),
+                                .type = TaskType::kMap,
+                                .inputPaths = {std::move(path)},
+                                .nMap = static_cast<int>(inputPaths.size()),
+                                .nReduce = config.reduceCount}});
     }
+    return tasks;
   }
 
-  vector<string> files_;
-  vector<Task> map_tasks_;
-  vector<Task> reduce_tasks_;
-  size_t map_finished_count_ = 0;
-  size_t reduce_finished_count_ = 0;
-  bool map_stage_end_ = false;
-  bool reduce_stage_end_ = false;
-  std::map<string, std::chrono::steady_clock::time_point> workerList_;
-  std::mutex mutex_;
+  std::vector<TaskRecord> createReduces(std::size_t mapCount,
+                                        const Config &config) {
+    std::vector<TaskRecord> tasks;
+    for (int id = 0; id < config.reduceCount; ++id) {
+      tasks.push_back({.task = {.taskId = id,
+                                .type = TaskType::kReduce,
+                                .nMap = static_cast<int>(mapCount),
+                                .nReduce = config.reduceCount}});
+    }
+    return tasks;
+  }
+
+  bool mapsDone() const {
+    return std::ranges::all_of(mapTasks_, [](const TaskRecord &record) {
+      return record.status == TaskStatus::kFinished;
+    });
+  }
+
+  void expireTasks();
+  Config config_;
+  std::vector<TaskRecord> mapTasks_;
+  std::vector<TaskRecord> reduceTasks_;
+  std::map<std::string, Clock::time_point> workers_;
+  bool reduceStageEnded_ = false;
+  mutable std::mutex mutex_;
 };
 
-int main(int argc, char *argv[]) {
+static bool TaskRecordFinished(const TaskRecord &record) {
+  return record.status == TaskStatus::kFinished;
+}
+
+std::vector<TaskRecord> &Master::activeTasks() {
+  return mapsDone() ? reduceTasks_ : mapTasks_;
+}
+
+Task Master::assignTask(const std::string &workerId) {
+  const std::lock_guard lock(mutex_);
+  if (reduceStageEnded_) {
+    workers_.erase(workerId);
+    return Task{.type = TaskType::kExit};
+  }
+
+  workers_[workerId] = Clock::now();
+  expireTasks();
+  for (TaskRecord &record : activeTasks()) {
+    if (record.status != TaskStatus::kIdle) {
+      continue;
+    }
+    record.status = TaskStatus::kAssigned;
+    record.assignedAt = Clock::now();
+    ++record.task.attempt;
+    std::clog << "[master] assigned worker=" << workerId << " type="
+              << (record.task.type == TaskType::kMap ? "map" : "reduce")
+              << " id=" << record.task.taskId
+              << " attempt=" << record.task.attempt << '\n';
+    return record.task;
+  }
+  return Task{.type = TaskType::kWait};
+}
+
+void Master::reportTask(const std::string &workerId, bool success,
+                        Task reported) {
+  const std::lock_guard lock(mutex_);
+  if (reported.type == TaskType::kExit || reported.type == TaskType::kWait ||
+      reported.taskId < 0) {
+    return;
+  }
+
+  TaskRecord *record = nullptr;
+  std::vector<TaskRecord> &tasks =
+      reported.type == TaskType::kMap ? mapTasks_ : reduceTasks_;
+  if (static_cast<std::size_t>(reported.taskId) < tasks.size()) {
+    record = &tasks[reported.taskId];
+  }
+
+  // Idempotent: no finished-count duplicates or reverting after retries.
+  if (record == nullptr || record->status != TaskStatus::kAssigned ||
+      record->task.attempt != reported.attempt) {
+    std::clog << "[master] ignored stale report worker=" << workerId
+              << " id=" << reported.taskId << '\n';
+    return;
+  }
+
+  workers_[workerId] = Clock::now();
+  if (success) {
+    record->status = TaskStatus::kFinished;
+  } else {
+    record->status = TaskStatus::kIdle;
+  }
+
+  reduceStageEnded_ = std::ranges::all_of(reduceTasks_, &TaskRecordFinished);
+  std::clog << "[master] reported worker=" << workerId
+            << " id=" << reported.taskId << " success=" << success << '\n';
+}
+
+void Master::expireTasks() {
+  const auto now = Clock::now();
+  for (TaskRecord &record : activeTasks()) {
+    if (record.status == TaskStatus::kAssigned &&
+        now - record.assignedAt > config_.taskTimeout) {
+      std::clog << "[master] retry expired task " << record.task.taskId
+                << " attempt " << record.task.attempt << '\n';
+      record.status = TaskStatus::kIdle;
+    }
+  }
+}
+
+void Master::maintain() {
+  const std::lock_guard lock(mutex_);
+  expireTasks();
+
+  if (!reduceStageEnded_) {
+    return;
+  }
+  const auto now = Clock::now();
+  for (auto it = workers_.begin(); it != workers_.end();) {
+    if (now - it->second > config_.workerTimeout) {
+      it = workers_.erase(it);
+    } else {
+      ++it;
+    }
+  }
+}
+
+bool Master::done() const {
+  const std::lock_guard lock(mutex_);
+  return reduceStageEnded_ && workers_.empty();
+}
+
+void serveMaster(int argc, char *argv[]) {
   if (argc < 2) {
-    std::cerr << "Usage: master inputfile..." << std::endl;
-    return 1;
+    throw std::invalid_argument("Usage: master inputfile...");
   }
 
-  vector<string> inputPaths;
-  for (int i = 1; i < argc; i++) {
-    inputPaths.push_back(argv[i]);
-  }
-
+  Config config;
+  Master master({argv + 1, argv + argc}, config);
   rpc::server server(8888);
-  Master master(inputPaths, 2);
-
-  server.bind("assignTask", [&master](string workerId) {
+  server.bind("assignTask", [&master](std::string workerId) {
     return master.assignTask(workerId);
   });
   server.bind("reportTask",
-              [&master](string workerId, bool success, Task task) {
+              [&master](std::string workerId, bool success, Task task) {
                 master.reportTask(workerId, success, task);
               });
   server.async_run();
-
   while (!master.done()) {
+    std::this_thread::sleep_for(config.maintenanceInterval);
     master.maintain();
-    std::this_thread::sleep_for(std::chrono::seconds(1));
   }
+}
+} // namespace
+} // namespace mr
 
-  clog << "[master] all tasks completed; workers have exited\n";
-  return 0;
+int main(int argc, char *argv[]) {
+  try {
+    mr::serveMaster(argc, argv);
+    return 0;
+  } catch (const std::exception &error) {
+    std::cerr << "[master] fatal: " << error.what() << std::endl;
+    return 1;
+  }
 }
